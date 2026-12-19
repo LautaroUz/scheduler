@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plan</title>
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#1d2733;--mute:#667585;--line:#d3dae1;--acc:#0f766e;--bad:#b4452a;--ok:#2f7d4f;--late:#c28a1c;--open:#9fb0be}
+@media (prefers-color-scheme:dark){:root{--bg:#12181f;--panel:#1a222b;--ink:#e6ebf0;--mute:#93a1af;--line:#2b3641;--acc:#3fb5a8;--bad:#e07a5f;--ok:#6cc08b;--late:#e0b04f;--open:#4a5b6a}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+h1,h2{font-family:Georgia,"Iowan Old Style",serif;font-weight:600;margin:0}
+h1{font-size:1.7rem}
+h2{font-size:1.05rem;margin:1.6rem 0 .4rem;color:var(--mute)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:1px solid var(--line);border-radius:6px;padding:.45rem .8rem}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:.25rem;padding:.5rem 1rem;overflow-x:auto}
+nav button{border:0;border-radius:6px;color:var(--mute)}
+nav button.on{background:var(--panel);color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+main{max-width:760px;margin:0 auto;padding:1rem 1rem 4rem}
+.head{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:.5rem}
+.row{display:flex;align-items:center;gap:.7rem;padding:.55rem .2rem;border-bottom:1px solid var(--line)}
+.row input[type=checkbox]{width:1.2rem;height:1.2rem;accent-color:var(--acc);flex:none}
+.ttl{flex:1;text-align:left;border:0;padding:0;min-width:0;overflow-wrap:anywhere}
+.row.done .ttl{color:var(--mute);text-decoration:line-through}
+.dl{color:var(--mute);font-size:.9rem;white-space:nowrap}
+.dl.bad{color:var(--bad);font-weight:600}
+.tag{font-size:.78rem;color:var(--acc);border:1px solid var(--line);border-radius:99px;padding:0 .5rem;white-space:nowrap;max-width:9rem;overflow:hidden;text-overflow:ellipsis}
+.empty{color:var(--mute);padding:2rem 0}
+.bar{display:flex;height:.7rem;border-radius:4px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%}
+.c-ontime{background:var(--ok)}.c-late{background:var(--late)}.c-missed{background:var(--bad)}.c-open{background:var(--open)}.c-goal{background:var(--acc)}
+.stats{display:flex;flex-wrap:wrap;gap:1.2rem;margin:.8rem 0}
+.stats div{min-width:5rem}.stats b{display:block;font:600 1.6rem Georgia,serif}.stats span{font-size:.85rem;color:var(--mute)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;border-radius:0}.seg button.on{background:var(--acc);color:#fff}
+.nav2{display:flex;align-items:center;gap:.6rem;margin:.8rem 0;flex-wrap:wrap}
+.nav2 strong{min-width:9rem;text-align:center;font-family:Georgia,serif;font-size:1.1rem}
+.mrow{display:grid;grid-template-columns:3rem 1fr 4rem;gap:.7rem;align-items:center;padding:.3rem 0;font-size:.9rem}
+.mrow span:last-child{text-align:right;color:var(--mute)}
+.goal{padding:.7rem 0;border-bottom:1px solid var(--line)}
+.goal .top{display:flex;justify-content:space-between;gap:1rem;margin-bottom:.4rem}
+.tl{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.tlin{min-width:680px;position:relative}
+.tlr{display:grid;grid-template-columns:9rem 1fr;border-bottom:1px solid var(--line);min-height:2rem;align-items:center}
+.tlr .lb{padding:0 .5rem;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:0;text-align:left;border-radius:0}
+.trk{position:relative;height:2rem;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),var(--line) calc(10% - 1px),var(--line) 10%)}
+.trk i{position:absolute;top:.55rem;height:.9rem;border-radius:3px;background:var(--acc);min-width:6px}
+.trk i.d{background:var(--open)}.trk i.o{background:var(--bad)}
+.trk u{position:absolute;top:0;bottom:0;width:2px;background:var(--bad);opacity:.6}
+.tlh .trk{height:1.8rem;font-size:.75rem;color:var(--mute)}
+.tlh .trk span{position:absolute;top:.4rem;padding-left:.3rem}
+footer{display:flex;gap:.6rem;margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--line);align-items:center;flex-wrap:wrap;color:var(--mute);font-size:.85rem}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);width:min(30rem,94vw);padding:1.2rem}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog label{display:block;margin:.8rem 0 0;font-size:.85rem;color:var(--mute)}
+dialog input,dialog select{display:block;width:100%;margin-top:.2rem;padding:.5rem;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.btns{display:flex;gap:.5rem;margin-top:1.2rem}.btns span{flex:1}
+.del{color:var(--bad)}
+@media (prefers-reduced-motion:no-preference){button{transition:background .15s}}
+</style>
+</head>
+<body>
+<nav>
+  <button data-v="tasks">Tasks</button>
+  <button data-v="timeline">Timeline</button>
+  <button data-v="goals">Goals</button>
+  <button data-v="summary">Summary</button>
+</nav>
+<main id="main"></main>
+<dialog id="dlg"></dialog>
+<input type="file" id="imp" accept=".json,application/json" hidden>
+<script>
+const KEY='plan.v1',$=s=>document.querySelector(s);
+let db=load(),view='tasks',sum={mode:'month',y:new Date().getFullYear(),m:new Date().getMonth()};
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.tasks&&d.goals)return d}catch(e){}return{tasks:[],goals:[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert('Could not save: browser storage is unavailable.')}}
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36);
+const now=()=>new Date().toISOString();
+const pad=n=>String(n).padStart(2,'0');
+const dnum=s=>{const[a,b,c]=s.split('-');return Date.UTC(+a,+b-1,+c)/864e5};
+const fromNum=n=>{const d=new Date(n*864e5);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const addDays=(s,n)=>fromNum(dnum(s)+n);
+const fmt=s=>{const[a,b,c]=s.split('-');return new Date(+a,+b-1,+c).toLocaleDateString(undefined,{day:'numeric',month:'short'})};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const live=a=>a.filter(x=>!x.deleted);
+const goalOf=id=>db.goals.find(g=>g.id===id&&!g.deleted);
+const head=(t,btn)=>`<div class="head"><h1>${t}</h1>${btn||''}</div>`;
+
+/* ---- merge (used by import now, Drive sync later) ---- */
+function mergeInto(local,remote){
+  for(const k of['tasks','goals']){
+    const map=new Map(local[k].map(x=>[x.id,x]));
+    for(const r of remote[k]||[]){const l=map.get(r.id);if(!l||(r.updatedAt||'')>(l.updatedAt||''))map.set(r.id,r)}
+    local[k]=[...map.values()];
+  }
+  return local;
+}
+
+/* ---- classification for summaries ---- */
+function status(t){
+  if(t.status==='done')return t.doneAt<=t.deadline?'ontime':'late';
+  return t.deadline<today()?'missed':'open';
+}
+function counts(list){const c={ontime:0,late:0,missed:0,open:0};list.forEach(t=>c[status(t)]++);return c}
+function stack(c){const n=c.ontime+c.late+c.missed+c.open;if(!n)return'<div class="bar"></div>';
+  return'<div class="bar">'+['ontime','late','missed','open'].map(k=>c[k]?`<i class="c-${k}" style="width:${c[k]/n*100}%" title="${k}: ${c[k]}"></i>`:'').join('')+'</div>'}
+function goalProgress(g){const ts=live(db.tasks).filter(t=>t.goalId===g.id);const d=ts.filter(t=>t.status==='done').length;return{d,n:ts.length}}
+function goalRows(year){
+  const gs=live(db.goals).filter(g=>g.year===year);
+  if(!gs.length)return'<p class="empty">No goals for '+year+'.</p>';
+  return gs.map(g=>{const p=goalProgress(g);return`<div class="goal"><div class="top"><button class="ttl" data-act="editGoal" data-id="${g.id}">${esc(g.title)}</button><span class="dl">${p.d} of ${p.n} tasks</span></div><div class="bar"><i class="c-goal" style="width:${p.n?p.d/p.n*100:0}%"></i></div></div>`}).join('');
+}
+
+/* ---- views ---- */
+function row(x){
+  const g=goalOf(x.goalId),bad=x.status!=='done'&&x.deadline<today();
+  return`<div class="row ${x.status}"><input type="checkbox" aria-label="Done" data-act="toggle" data-id="${x.id}" ${x.status==='done'?'checked':''}><button class="ttl" data-act="editTask" data-id="${x.id}">${esc(x.title)}</button>${g?`<span class="tag">${esc(g.title)}</span>`:''}<span class="dl ${bad?'bad':''}">${fmt(x.deadline)}</span></div>`;
+}
+function vTasks(){
+  const t=live(db.tasks),td=today(),wk=addDays(td,7);
+  const open=t.filter(x=>x.status!=='done').sort((a,b)=>a.deadline.localeCompare(b.deadline));
+  const groups=[['Overdue',open.filter(x=>x.deadline<td)],['Next 7 days',open.filter(x=>x.deadline>=td&&x.deadline<=wk)],['Later',open.filter(x=>x.deadline>wk)],['Recently done',t.filter(x=>x.status==='done').sort((a,b)=>b.doneAt.localeCompare(a.doneAt)).slice(0,10)]];
+  return head('Tasks','<button class="pri" data-act="newTask">Add task</button>')+
+    (t.length?groups.filter(g=>g[1].length).map(g=>`<h2>${g[0]}</h2>`+g[1].map(row).join('')).join(''):'<p class="empty">No tasks yet. Add one with a deadline and it will appear here.</p>');
+}
+function vTimeline(){
+  const td=today(),dow=(new Date(dnum(td)*864e5).getUTCDay()+6)%7,w0=dnum(td)-dow-7,N=70;
+  const items=live(db.tasks).map(x=>({x,s:dnum(x.start||x.deadline),e:dnum(x.deadline)})).filter(i=>i.e>=w0&&i.s<w0+N).sort((a,b)=>a.s-b.s||a.e-b.e);
+  const weeks=Array.from({length:10},(_,i)=>`<span style="left:${i*10}%">${fmt(fromNum(w0+i*7))}</span>`).join('');
+  const tl=(dnum(td)-w0+.5)/N*100;
+  const rows=items.map(({x,s,e})=>{
+    const a=Math.max(s,w0),b=Math.min(e,w0+N-1),cls=x.status==='done'?'d':(x.deadline<td?'o':'');
+    return`<div class="tlr"><button class="lb" data-act="editTask" data-id="${x.id}" title="${esc(x.title)}">${esc(x.title)}</button><div class="trk"><i class="${cls}" style="left:${(a-w0)/N*100}%;width:${(b-a+1)/N*100}%"></i><u style="left:${tl}%"></u></div></div>`}).join('');
+  return head('Timeline')+'<p class="dl">10 weeks, starting last Monday. Tasks without a start date show as a short mark on their deadline.</p>'+
+    (items.length?`<div class="tl"><div class="tlin"><div class="tlr tlh"><span></span><div class="trk">${weeks}</div></div>${rows}</div></div>`:'<p class="empty">Nothing scheduled in this window.</p>');
+}
+function vGoals(){
+  const years=[...new Set(live(db.goals).map(g=>g.year))].sort((a,b)=>b-a);
+  return head('Goals','<button class="pri" data-act="newGoal">Add goal</button>')+
+    (years.length?years.map(y=>`<h2>${y}</h2>`+goalRows(y)).join(''):'<p class="empty">No goals yet. Add a yearly goal, then link tasks to it when you create them.</p>');
+}
+function vSummary(){
+  const{mode,y,m}=sum,pre=mode==='month'?y+'-'+pad(m+1):String(y);
+  const list=live(db.tasks).filter(t=>t.deadline.startsWith(pre)),c=counts(list);
+  const label=mode==='month'?new Date(y,m,1).toLocaleDateString(undefined,{month:'long',year:'numeric'}):y;
+  const rate=(c.ontime+c.late+c.missed)?Math.round((c.ontime+c.late)/(c.ontime+c.late+c.missed)*100)+'%':'–';
+  let body='';
+  if(mode==='year'){
+    body='<h2>By month</h2>'+Array.from({length:12},(_,i)=>{const l=list.filter(t=>t.deadline.startsWith(y+'-'+pad(i+1))),k=counts(l);
+      return`<div class="mrow"><span>${new Date(y,i,1).toLocaleDateString(undefined,{month:'short'})}</span>${stack(k)}<span>${k.ontime+k.late}/${l.length}</span></div>`}).join('');
+  }else{
+    const missed=list.filter(t=>status(t)==='missed'),done=list.filter(t=>t.status==='done');
+    body=(missed.length?'<h2>Missed</h2>'+missed.map(row).join(''):'')+(done.length?'<h2>Completed</h2>'+done.map(row).join(''):'')+(!list.length?'<p class="empty">No tasks with a deadline this month.</p>':'');
+  }
+  return head('Summary')+
+   `<div class="nav2"><div class="seg"><button data-act="mode" data-v="month" class="${mode==='month'?'on':''}">Month</button><button data-act="mode" data-v="year" class="${mode==='year'?'on':''}">Year</button></div>
+    <button data-act="prev" aria-label="Previous">‹</button><strong>${label}</strong><button data-act="next" aria-label="Next">›</button></div>
+    ${stack(c)}
+    <div class="stats"><div><b>${list.length}</b><span>tasks due</span></div><div><b>${c.ontime}</b><span>on time</span></div><div><b>${c.late}</b><span>done late</span></div><div><b>${c.missed}</b><span>missed</span></div><div><b>${rate}</b><span>completion</span></div></div>
+    ${body}<h2>Goals ${y}</h2>${goalRows(y)}`;
+}
+const views={tasks:vTasks,timeline:vTimeline,goals:vGoals,summary:vSummary};
+function render(){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+  $('#main').innerHTML=views[view]()+`<footer><button data-act="export">Export backup</button><button data-act="import">Import backup</button><span>Data is stored on this device only.</span></footer>`;
+}
+
+/* ---- dialogs ---- */
+function openTask(id){
+  const x=id?db.tasks.find(t=>t.id===id):{title:'',start:'',deadline:today(),goalId:''};
+  const goals=live(db.goals);
+  $('#dlg').innerHTML=`<form method="dialog" id="f"><h2 style="margin:0">${id?'Edit task':'New task'}</h2>
+  <label>Title<input name="title" required value="${esc(x.title)}"></label>
+  <div class="two"><label>Start (optional)<input type="date" name="start" value="${x.start||''}"></label><label>Deadline<input type="date" name="deadline" required value="${x.deadline}"></label></div>
+  <label>Goal<select name="goalId"><option value="">None</option>${goals.map(g=>`<option value="${g.id}" ${g.id===x.goalId?'selected':''}>${esc(g.title)} (${g.year})</option>`).join('')}</select></label>
+  <div class="btns">${id?'<button type="button" class="del" id="del">Delete</button>':''}<span></span><button type="button" id="cx">Cancel</button><button class="pri">Save task</button></div></form>`;
+  $('#dlg').showModal();
+  $('#f').onsubmit=()=>{const d=Object.fromEntries(new FormData($('#f')));
+    if(d.start&&d.start>d.deadline)d.start='';
+    if(id)Object.assign(x,d,{updatedAt:now()});else db.tasks.push({id:uid(),status:'open',doneAt:'',...d,updatedAt:now()});
+    save();render()};
+  $('#cx').onclick=()=>$('#dlg').close();
+  if(id)$('#del').onclick=()=>{x.deleted=true;x.updatedAt=now();save();render();$('#dlg').close()};
+}
+function openGoal(id){
+  const x=id?db.goals.find(g=>g.id===id):{title:'',year:new Date().getFullYear()};
+  $('#dlg').innerHTML=`<form method="dialog" id="f"><h2 style="margin:0">${id?'Edit goal':'New goal'}</h2>
+  <label>Goal<input name="title" required value="${esc(x.title)}"></label>
+  <label>Year<input type="number" name="year" min="2000" max="2100" required value="${x.year}"></label>
+  <div class="btns">${id?'<button type="button" class="del" id="del">Delete</button>':''}<span></span><button type="button" id="cx">Cancel</button><button class="pri">Save goal</button></div></form>`;
+  $('#dlg').showModal();
+  $('#f').onsubmit=()=>{const d=Object.fromEntries(new FormData($('#f')));d.year=+d.year;
+    if(id)Object.assign(x,d,{updatedAt:now()});else db.goals.push({id:uid(),...d,updatedAt:now()});
+    save();render()};
+  $('#cx').onclick=()=>$('#dlg').close();
+  if(id)$('#del').onclick=()=>{x.deleted=true;x.updatedAt=now();save();render();$('#dlg').close()};
+}
+
+/* ---- events ---- */
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;render()}};
+$('#main').onclick=e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const a=el.dataset.act,id=el.dataset.id;
+  if(a==='newTask')openTask();
+  else if(a==='editTask')openTask(id);
+  else if(a==='newGoal')openGoal();
+  else if(a==='editGoal')openGoal(id);
+  else if(a==='toggle'){const t=db.tasks.find(t=>t.id===id);const done=el.checked;t.status=done?'done':'open';t.doneAt=done?today():'';t.updatedAt=now();save();render()}
+  else if(a==='mode'){sum.mode=el.dataset.v;render()}
+  else if(a==='prev'||a==='next'){const s=a==='next'?1:-1;if(sum.mode==='year')sum.y+=s;else{sum.m+=s;if(sum.m<0){sum.m=11;sum.y--}if(sum.m>11){sum.m=0;sum.y++}}render()}
+  else if(a==='export'){const u=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='plan-backup-'+today()+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+  else if(a==='import')$('#imp').click();
+};
+$('#imp').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const r=JSON.parse(await f.text());if(!Array.isArray(r.tasks)||!Array.isArray(r.goals))throw 0;db=mergeInto(db,r);save();render()}
+  catch(err){alert('That file is not a Plan backup.')}
+};
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
