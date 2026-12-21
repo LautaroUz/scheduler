@@ -1,5 +1,5 @@
-const CACHE = 'plan-v3';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
+const CACHE = 'plan-v4';
+const FILES = ['./', './index.html', './css/styles.css', './js/core.js', './js/sync.js', './js/stats.js', './js/recurrence.js', './js/filters.js', './js/views.js', './js/dialogs.js', './js/export.js', './js/main.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
   self.skipWaiting();

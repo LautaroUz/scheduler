@@ -1,0 +1,46 @@
+/* ---- dialogs ---- */
+function notesList(id){
+  const ns=notesOf(id);
+  return ns.length?ns.map(n=>`<div class="nl"><button type="button" class="x" data-nd="${n.id}" aria-label="Delete note">×</button><span class="dl">${fmtY(n.date)}</span> <span class="tag">${n.kind==='needs'?'needed':'progress'}</span><div class="nt">${esc(n.text)}</div></div>`).join(''):'<p class="dl">No notes yet.</p>';
+}
+function openTask(id){
+  const x=id?db.tasks.find(t=>t.id===id):{title:'',start:'',deadline:today(),goalId:'',priority:'normal'};
+  const goals=live(db.goals);
+  $('#dlg').innerHTML=`<form method="dialog" id="f"><h2 style="margin:0">${id?'Edit task':'New task'}</h2>
+  <label>Title<input name="title" required value="${esc(x.title)}"></label>
+  <div class="two"><label>Starts (optional, for a period)<input type="date" name="start" value="${x.start||''}"></label><label>Due date<input type="date" name="deadline" required value="${x.deadline}"></label></div>
+  <div class="two"><label>Priority<select name="priority">${['high','normal','low'].map(p=>`<option value="${p}" ${pr(x)===p?'selected':''}>${p[0].toUpperCase()+p.slice(1)}</option>`).join('')}</select></label>
+  <label>Goal<select name="goalId"><option value="">None</option>${goals.map(g=>`<option value="${g.id}" ${g.id===x.goalId?'selected':''}>${esc(g.title)} (${g.year})</option>`).join('')}</select></label></div>
+  <label>Repeats<select name="repeat">${[['','Never'],['daily','Daily'],['weekly','Weekly'],['monthly','Monthly'],['yearly','Yearly']].map(r=>`<option value="${r[0]}" ${(x.repeat||'')===r[0]?'selected':''}>${r[1]}</option>`).join('')}</select></label>
+  ${id?`<h2>Notes</h2><div id="nl">${notesList(id)}</div>
+  <div class="two"><label>Date<input type="date" id="nd" value="${today()}"></label><label>Type<select id="nk"><option value="progress">Progress</option><option value="needs">Needed to continue</option></select></label></div>
+  <label>New note<textarea id="nt" rows="3"></textarea></label><button type="button" id="na" style="margin-top:.5rem">Add note</button>`:'<p class="dl">You can add notes once the task is saved.</p>'}
+  <div class="btns">${id?'<button type="button" class="del" id="del">Delete</button>':''}<span></span><button type="button" id="cx">Cancel</button><button class="pri">Save task</button></div></form>`;
+  $('#dlg').showModal();
+  $('#f').onsubmit=()=>{const d=Object.fromEntries(new FormData($('#f')));
+    if(d.start&&d.start>d.deadline)d.start='';
+    if(id)Object.assign(x,d,{updatedAt:now()});else db.tasks.push({id:uid(),status:'open',doneAt:'',...d,updatedAt:now()});
+    save();render()};
+  $('#cx').onclick=()=>$('#dlg').close();
+  if(id){
+    $('#del').onclick=()=>{x.deleted=true;x.updatedAt=now();save();render();$('#dlg').close()};
+    $('#na').onclick=()=>{const t=$('#nt').value.trim();if(!t)return;
+      db.notes.push({id:uid(),taskId:id,date:$('#nd').value||today(),kind:$('#nk').value,text:t,updatedAt:now()});
+      save();$('#nt').value='';$('#nl').innerHTML=notesList(id);render()};
+    $('#nl').onclick=e=>{const bt=e.target.closest('[data-nd]');if(!bt)return;
+      const n=db.notes.find(n=>n.id===bt.dataset.nd);n.deleted=true;n.updatedAt=now();save();$('#nl').innerHTML=notesList(id);render()};
+  }
+}
+function openGoal(id){
+  const x=id?db.goals.find(g=>g.id===id):{title:'',year:new Date().getFullYear()};
+  $('#dlg').innerHTML=`<form method="dialog" id="f"><h2 style="margin:0">${id?'Edit goal':'New goal'}</h2>
+  <label>Goal<input name="title" required value="${esc(x.title)}"></label>
+  <label>Year<input type="number" name="year" min="2000" max="2100" required value="${x.year}"></label>
+  <div class="btns">${id?'<button type="button" class="del" id="del">Delete</button>':''}<span></span><button type="button" id="cx">Cancel</button><button class="pri">Save goal</button></div></form>`;
+  $('#dlg').showModal();
+  $('#f').onsubmit=()=>{const d=Object.fromEntries(new FormData($('#f')));d.year=+d.year;
+    if(id)Object.assign(x,d,{updatedAt:now()});else db.goals.push({id:uid(),...d,updatedAt:now()});
+    save();render()};
+  $('#cx').onclick=()=>$('#dlg').close();
+  if(id)$('#del').onclick=()=>{x.deleted=true;x.updatedAt=now();save();render();$('#dlg').close()};
+}

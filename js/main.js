@@ -1,0 +1,31 @@
+/* ---- events ---- */
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;render()}};
+$('#main').onclick=e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const a=el.dataset.act,id=el.dataset.id;
+  if(a==='newTask')openTask();
+  else if(a==='editTask')openTask(id);
+  else if(a==='newGoal')openGoal();
+  else if(a==='editGoal')openGoal(id);
+  else if(a==='toggle'){const t=db.tasks.find(t=>t.id===id);const done=el.checked;t.status=done?'done':'open';t.doneAt=done?today():'';t.updatedAt=now();save();render()}
+  else if(a==='mode'){sum.mode=el.dataset.v;render()}
+  else if(a==='prev'||a==='next'){const s=a==='next'?1:-1;if(sum.mode==='year')sum.y+=s;else{sum.m+=s;if(sum.m<0){sum.m=11;sum.y--}if(sum.m>11){sum.m=0;sum.y++}}render()}
+  else if(a==='export'){const u=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='plan-backup-'+today()+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+  else if(a==='import')$('#imp').click();
+  else if(a==='sync')syncNow();
+  else if(a==='quick'){
+    const q=el.dataset.q,d=new Date();sum.to=today();
+    if(q==='30d')sum.from=addDays(sum.to,-29);
+    else if(q==='ytd')sum.from=d.getFullYear()+'-01-01';
+    else{d.setDate(1);d.setMonth(d.getMonth()-(q==='6m'?5:2));sum.from=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-01'}
+    render()
+  }
+};
+$('#main').onchange=e=>{const k=e.target.dataset.f;if(k&&e.target.value){sum[k]=e.target.value;render()}};
+$('#imp').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const r=JSON.parse(await f.text());if(!Array.isArray(r.tasks)||!Array.isArray(r.goals))throw 0;db=mergeInto(db,r);save();render()}
+  catch(err){alert('That file is not a Plan backup.')}
+};
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
