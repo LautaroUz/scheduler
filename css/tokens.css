@@ -1,0 +1,29 @@
+/* Design tokens: the only place colours, fonts and radii are defined.
+   Light is the default; dark applies automatically with the system setting,
+   and data-theme="light"/"dark" on <html> (the theme button) overrides it. */
+:root{
+  color-scheme:light;
+  --bg:#f3f5f7;--surface:#ffffff;--surface-2:#e9edf1;
+  --text:#17212b;--text-muted:#586878;--border:#d5dce3;
+  --accent:#0f766e;--accent-ink:#ffffff;
+  --danger:#b4452a;--success:#2f7d4f;--warning:#c28a1c;--neutral:#9fb0be;
+  --radius:8px;--radius-sm:6px;
+  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-display:Georgia,"Iowan Old Style",serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0f151b;--surface:#17202a;--surface-2:#1f2a36;
+    --text:#e8edf2;--text-muted:#9aa9b7;--border:#2a3744;
+    --accent:#4cc3b5;--accent-ink:#05201d;
+    --danger:#ef8b72;--success:#6cc08b;--warning:#e0b04f;--neutral:#4f6171;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f151b;--surface:#17202a;--surface-2:#1f2a36;
+  --text:#e8edf2;--text-muted:#9aa9b7;--border:#2a3744;
+  --accent:#4cc3b5;--accent-ink:#05201d;
+  --danger:#ef8b72;--success:#6cc08b;--warning:#e0b04f;--neutral:#4f6171;
+}

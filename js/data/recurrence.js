@@ -1,4 +1,4 @@
-/* Recurring tasks: completing one creates the next occurrence */
+/* Recurring tasks */
 function advance(s,r){
   const[y,m,d]=s.split('-').map(Number);
   if(r==='daily')return addDays(s,1);

@@ -1,4 +1,4 @@
-/* Task list search and filters */
+/* Tasks screen: search, filters and grouped list */
 const filt={q:'',pri:'',goal:''};
 function passes(t){
   if(filt.pri&&pr(t)!==filt.pri)return false;

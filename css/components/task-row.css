@@ -1,0 +1,12 @@
+.row{display:flex;align-items:center;gap:.7rem;padding:.55rem .2rem;border-bottom:1px solid var(--border)}
+.row input[type=checkbox]{width:1.2rem;height:1.2rem;accent-color:var(--accent);flex:none}
+.ttl{flex:1;text-align:left;border:0;padding:0;min-width:0;overflow-wrap:anywhere}
+.row.done .ttl{color:var(--text-muted);text-decoration:line-through}
+.mid{flex:1;min-width:0}
+.pv{font-size:.82rem;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;margin-right:.45rem;background:var(--accent)}
+.pd.p-high{background:var(--danger)}.pd.p-low{background:var(--neutral)}
+.st{padding:0 .45rem;font-size:.8rem;color:var(--accent)}
+.st:disabled{opacity:.4;cursor:not-allowed}
+.pv.blk{color:var(--danger)}
+.row input:disabled{opacity:.4;cursor:not-allowed}

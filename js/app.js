@@ -1,5 +1,9 @@
-/* ---- events ---- */
-document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){view=b.dataset.v;render()}};
+/* Views, render loop, global click handlers and startup */
+const views={tasks:vTasks,timeline:vTimeline,goals:vGoals,summary:vSummary};
+function render(){
+  document.querySelectorAll('nav button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+  $('#main').innerHTML=syncBanner()+views[view]()+syncFooter();
+}
 $('#main').onclick=e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
   const a=el.dataset.act,id=el.dataset.id;
@@ -7,10 +11,10 @@ $('#main').onclick=e=>{
   else if(a==='editTask')openTask(id);
   else if(a==='newGoal')openGoal();
   else if(a==='editGoal')openGoal(id);
-  else if(a==='toggle'){const t=db.tasks.find(t=>t.id===id);const done=el.checked;t.status=done?'done':'open';t.doneAt=done?today():'';t.updatedAt=now();save();render()}
+  else if(a==='toggle'){const t=db.tasks.find(t=>t.id===id),done=el.checked;if(done&&blockers(t).finish.length){render();return}t.status=done?'done':'open';t.doneAt=done?today():'';t.updatedAt=now();done?spawnNext(t):undoNext(t);save();render()}
   else if(a==='mode'){sum.mode=el.dataset.v;render()}
   else if(a==='prev'||a==='next'){const s=a==='next'?1:-1;if(sum.mode==='year')sum.y+=s;else{sum.m+=s;if(sum.m<0){sum.m=11;sum.y--}if(sum.m>11){sum.m=0;sum.y++}}render()}
-  else if(a==='export'){const u=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='plan-backup-'+today()+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+  else if(a==='export')download('plan-backup-'+today()+'.json',JSON.stringify(db,null,1),'application/json');
   else if(a==='import')$('#imp').click();
   else if(a==='sync')syncNow();
   else if(a==='quick'){
@@ -20,6 +24,9 @@ $('#main').onclick=e=>{
     else{d.setDate(1);d.setMonth(d.getMonth()-(q==='6m'?5:2));sum.from=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-01'}
     render()
   }
+  else if(a==='csv')exportCSV();
+  else if(a==='print')window.print();
+  else if(a==='start'){const t=db.tasks.find(t=>t.id===id);if(!blockers(t).start.length){t.startedAt=today();t.updatedAt=now();save();render()}}
 };
 $('#main').onchange=e=>{const k=e.target.dataset.f;if(k&&e.target.value){sum[k]=e.target.value;render()}};
 $('#imp').onchange=async e=>{
@@ -29,3 +36,4 @@ $('#imp').onchange=async e=>{
 };
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&hasToken())syncNow()});

@@ -1,0 +1,10 @@
+.tl{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+.tlin{min-width:680px;position:relative}
+.tlr{display:grid;grid-template-columns:9rem 1fr;border-bottom:1px solid var(--border);min-height:2rem;align-items:center}
+.tlr .lb{padding:0 .5rem;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:0;text-align:left;border-radius:0}
+.trk{position:relative;height:2rem;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 1px),var(--border) calc(10% - 1px),var(--border) 10%)}
+.trk i{position:absolute;top:.55rem;height:.9rem;border-radius:3px;background:var(--accent);min-width:6px}
+.trk i.d{background:var(--neutral)}.trk i.o{background:var(--danger)}
+.trk u{position:absolute;top:0;bottom:0;width:2px;background:var(--danger);opacity:.6}
+.tlh .trk{height:1.8rem;font-size:.75rem;color:var(--text-muted)}
+.tlh .trk span{position:absolute;top:.4rem;padding-left:.3rem}

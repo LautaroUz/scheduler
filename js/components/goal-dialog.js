@@ -1,0 +1,14 @@
+/* Goal dialog */
+function openGoal(id){
+  const x=id?db.goals.find(g=>g.id===id):{title:'',year:new Date().getFullYear()};
+  $('#dlg').innerHTML=`<form method="dialog" id="f"><h2 style="margin:0">${id?'Edit goal':'New goal'}</h2>
+  <label>Goal<input name="title" required value="${esc(x.title)}"></label>
+  <label>Year<input type="number" name="year" min="2000" max="2100" required value="${x.year}"></label>
+  <div class="btns">${id?'<button type="button" class="del" id="del">Delete</button>':''}<span></span><button type="button" id="cx">Cancel</button><button class="pri">Save goal</button></div></form>`;
+  $('#dlg').showModal();
+  $('#f').onsubmit=()=>{const d=Object.fromEntries(new FormData($('#f')));d.year=+d.year;
+    if(id)Object.assign(x,d,{updatedAt:now()});else db.goals.push({id:uid(),...d,updatedAt:now()});
+    save();render()};
+  $('#cx').onclick=()=>$('#dlg').close();
+  if(id)$('#del').onclick=()=>{x.deleted=true;x.updatedAt=now();save();render();$('#dlg').close()};
+}

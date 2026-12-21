@@ -1,5 +1,47 @@
-const CACHE = 'plan-v4';
-const FILES = ['./', './index.html', './css/styles.css', './js/core.js', './js/sync.js', './js/stats.js', './js/recurrence.js', './js/filters.js', './js/views.js', './js/dialogs.js', './js/export.js', './js/main.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
+const CACHE = 'plan-v6';
+const FILES = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './js/theme-init.js',
+  './css/tokens.css',
+  './css/base.css',
+  './css/components/nav.css',
+  './css/components/task-row.css',
+  './css/components/filter-bar.css',
+  './css/components/timeline.css',
+  './css/components/goals.css',
+  './css/components/meter.css',
+  './css/components/summary.css',
+  './css/components/notes.css',
+  './css/components/dialogs.css',
+  './css/components/sync-bar.css',
+  './css/components/print.css',
+  './js/ui.js',
+  './js/data/dates.js',
+  './js/data/store.js',
+  './js/data/merge.js',
+  './js/data/sync.js',
+  './js/data/stats.js',
+  './js/data/dependencies.js',
+  './js/data/recurrence.js',
+  './js/data/export.js',
+  './js/components/meter.js',
+  './js/components/theme-toggle.js',
+  './js/components/nav.js',
+  './js/components/task-row.js',
+  './js/components/tasks.js',
+  './js/components/timeline.js',
+  './js/components/goals.js',
+  './js/components/summary.js',
+  './js/components/task-dialog.js',
+  './js/components/goal-dialog.js',
+  './js/components/sync-bar.js',
+  './js/app.js'
+];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
   self.skipWaiting();

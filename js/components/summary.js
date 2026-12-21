@@ -1,25 +1,4 @@
-/* ---- views ---- */
-function row(x){
-  const g=goalOf(x.goalId),bad=x.status!=='done'&&x.deadline<today(),ns=notesOf(x.id),n=ns[0];
-  const when=x.start&&x.start<x.deadline?fmt(x.start)+' → '+fmt(x.deadline):fmt(x.deadline);
-  return`<div class="row ${x.status}"><input type="checkbox" aria-label="Done" data-act="toggle" data-id="${x.id}" ${x.status==='done'?'checked':''}><div class="mid"><button class="ttl" data-act="editTask" data-id="${x.id}"><i class="pd p-${pr(x)}" title="${pr(x)} priority"></i>${esc(x.title)}</button>${n?`<div class="pv">${fmt(n.date)}: ${esc(n.text.slice(0,90))}${ns.length>1?' · '+ns.length+' notes':''}</div>`:''}</div>${g?`${x.repeat?'<span class="dl" title="Repeats '+x.repeat+'">↻</span>':''}<span class="dl ${bad?'bad':''}">${when}</span>`:''}<span class="dl ${bad?'bad':''}">${when}</span></div>`;
-}
-function vTimeline(){
-  const td=today(),dow=(new Date(dnum(td)*864e5).getUTCDay()+6)%7,w0=dnum(td)-dow-7,N=70;
-  const items=live(db.tasks).map(x=>({x,s:dnum(x.start||x.deadline),e:dnum(x.deadline)})).filter(i=>i.e>=w0&&i.s<w0+N).sort((a,b)=>a.s-b.s||a.e-b.e);
-  const weeks=Array.from({length:10},(_,i)=>`<span style="left:${i*10}%">${fmt(fromNum(w0+i*7))}</span>`).join('');
-  const tl=(dnum(td)-w0+.5)/N*100;
-  const rows=items.map(({x,s,e})=>{
-    const a=Math.max(s,w0),b=Math.min(e,w0+N-1),cls=x.status==='done'?'d':(x.deadline<td?'o':'');
-    return`<div class="tlr"><button class="lb" data-act="editTask" data-id="${x.id}" title="${esc(x.title)}">${esc(x.title)}</button><div class="trk"><i class="${cls}" style="left:${(a-w0)/N*100}%;width:${(b-a+1)/N*100}%"></i><u style="left:${tl}%"></u></div></div>`}).join('');
-  return head('Timeline')+'<p class="dl">10 weeks, starting last Monday. Tasks without a start date show as a short mark on their deadline.</p>'+
-    (items.length?`<div class="tl"><div class="tlin"><div class="tlr tlh"><span></span><div class="trk">${weeks}</div></div>${rows}</div></div>`:'<p class="empty">Nothing scheduled in this window.</p>');
-}
-function vGoals(){
-  const years=[...new Set(live(db.goals).map(g=>g.year))].sort((a,b)=>b-a);
-  return head('Goals','<button class="pri" data-act="newGoal">Add goal</button>')+
-    (years.length?years.map(y=>`<h2>${y}</h2>`+goalRows(y)).join(''):'<p class="empty">No goals yet. Add a yearly goal, then link tasks to it when you create them.</p>');
-}
+/* Summary screen (reports) */
 function range(){
   const{mode,y,m}=sum;
   if(mode==='month')return[y+'-'+pad(m+1)+'-01',y+'-'+pad(m+1)+'-'+pad(new Date(y,m+1,0).getDate())];
@@ -29,7 +8,7 @@ function range(){
   return sum.from<=sum.to?[sum.from,sum.to]:[sum.to,sum.from];
 }
 function vSummary(){
-  const[a,b]=range(),mode=sum.mode,T=live(db.tasks),inR=d=>!!d&&d>=a&&d<=b;
+  const[a,b]=range(),mode=sum.mode,T=live(db.tasks),inR=within(a,b);
   const due=T.filter(t=>inR(t.deadline)),c=counts(due);
   const doneIn=T.filter(t=>t.status==='done'&&inR(t.doneAt)).sort((p,q)=>q.doneAt.localeCompare(p.doneAt));
   const missed=due.filter(t=>status(t)==='missed'),still=due.filter(t=>status(t)==='open');
@@ -66,10 +45,4 @@ function vSummary(){
     ${still.length?'<h2>Still open</h2>'+still.map(row).join(''):''}
     <h2>Progress notes</h2>${notesHTML||'<p class="dl">No notes in this period.</p>'}
     ${goals}`;
-}
-const views={tasks:vTasks,timeline:vTimeline,goals:vGoals,summary:vSummary};
-function render(){
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
-  const banner=wasSynced&&!sessionSynced?'<div class="banner"><span>Not synced since you opened the app.</span><button class="pri" data-act="sync">Sync now</button></div>':'';
-  $('#main').innerHTML=banner+views[view]()+`<footer><button class="pri" data-act="sync">Sync with Drive</button><button data-act="export">Export backup</button><button data-act="import">Import backup</button><span id="syncmsg">${esc(syncMsg)}</span></footer>`;
 }

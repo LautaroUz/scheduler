@@ -1,15 +1,4 @@
-/* ---- merge (used by import now, Drive sync later) ---- */
-function mergeInto(local,remote){
-  for(const k of['tasks','goals','notes']){
-    local[k]=local[k]||[];
-    const map=new Map(local[k].map(x=>[x.id,x]));
-    for(const r of remote[k]||[]){const l=map.get(r.id);if(!l||(r.updatedAt||'')>(l.updatedAt||''))map.set(r.id,r)}
-    local[k]=[...map.values()];
-  }
-  return local;
-}
-
-/* ---- Google Drive sync ---- */
+/* Google Drive sync */
 const CLIENT_ID='33692043447-2bk5pel408flupmttknos4d90tphcavk.apps.googleusercontent.com';
 const SCOPE='https://www.googleapis.com/auth/drive.appdata';
 const FILE_NAME='plan-data.json';
