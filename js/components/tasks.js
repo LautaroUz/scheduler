@@ -36,7 +36,7 @@ function paintFilters(){
   $('#fmenu').innerHTML=filterMenu();$('#fmenu').hidden=!fOpen;
   const b=$('#fbtn'),n=fCount();b.classList.toggle('on',n>0);b.setAttribute('aria-expanded',String(fOpen));
   b.innerHTML=FICON+(n?`<b>${n}</b>`:'');
-  $('#tl').innerHTML=taskList();
+  repaintList();
 }
 const FICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6l1.5 1.5L8 4.5M3.5 12.5L5 14l3-3M3.5 19l1.5 1.5L8 17.5M12 6h9M12 12.5h9M12 19h9"/></svg>';
 function taskList(){
@@ -46,15 +46,19 @@ function taskList(){
   const groups=[['Overdue',open.filter(x=>x.deadline<td)],['Next 7 days',open.filter(x=>x.deadline>=td&&x.deadline<=wk)],['Later',open.filter(x=>x.deadline>wk)],['Recently done',t.filter(x=>x.status==='done').sort((a,b)=>b.doneAt.localeCompare(a.doneAt)).slice(0,filt.st.has('done')?1e9:10)]].filter(g=>g[1].length);
   return groups.length?groups.map(g=>`<h2 class="sec${g[0]==='Overdue'?' sec-bad':''}">${g[0]}<span>${g[1].length}</span></h2>`+`<div class="tgrid">${g[1].map(row).join('')}</div>`).join(''):'<p class="empty">No tasks match these filters.</p>';
 }
+const FAB='<button class="fab" data-act="newTask" aria-label="Add task"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add task</span></button>';
+function filterBar(){
+  return`<div class="fb"><input type="search" id="fq" placeholder="Search tasks and notes" aria-label="Search" value="${esc(filt.q)}">
+  <button type="button" id="fbtn" class="fbtn${fCount()?' on':''}" aria-label="Filters" data-hint="Filters" aria-haspopup="true" aria-expanded="${fOpen}" aria-controls="fmenu">${FICON}${fCount()?`<b>${fCount()}</b>`:''}</button>
+  <div id="fmenu" class="fmenu" ${fOpen?'':'hidden'}>${filterMenu()}</div></div>`;
+}
+const repaintList=()=>{if(view==='timeline'){$('#tlc').innerHTML=tlChart();tlRestore()}else $('#tl').innerHTML=taskList()};
 function vTasks(){
-  return head('Tasks')+
-  `<div class="fb"><input type="search" id="fq" placeholder="Search tasks and notes" aria-label="Search" value="${esc(filt.q)}">
-  <button type="button" id="fbtn" class="fbtn${fCount()?' on':''}" aria-label="Filters" aria-haspopup="true" aria-expanded="${fOpen}" aria-controls="fmenu">${FICON}${fCount()?`<b>${fCount()}</b>`:''}</button>
-  <div id="fmenu" class="fmenu" ${fOpen?'':'hidden'}>${filterMenu()}</div></div>
-  <button class="fab" data-act="newTask" aria-label="Add task"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add task</span></button>
+  return head('Tasks')+filterBar()+
+  FAB+`
   <div id="tl">${taskList()}</div>`;
 }
-$('#main').addEventListener('input',e=>{if(e.target.id==='fq'){filt.q=e.target.value;$('#tl').innerHTML=taskList()}});
+$('#main').addEventListener('input',e=>{if(e.target.id==='fq'){filt.q=e.target.value;repaintList()}});
 $('#main').addEventListener('click',e=>{
   if(e.target.closest('#fbtn')){fOpen=!fOpen;paintFilters();return}
   const c=e.target.closest('[data-fk]');if(!c)return;

@@ -3,12 +3,16 @@ const views={tasks:vTasks,timeline:vTimeline,goals:vGoals,summary:vSummary};
 function render(){
   document.querySelectorAll('nav button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
   $('#main').innerHTML=syncBanner()+views[view]();
+  if(view==='timeline')tlRestore();
 }
 $('#main').onclick=e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
   const a=el.dataset.act,id=el.dataset.id;
   if(a==='newTask')openTask();
   else if(a==='editTask')openTask(id);
+  else if(a==='tlInfo')openTaskInfo(id);
+  else if(a==='tlMode'){setPref('tl.mode',el.dataset.v);tlShift=0;tlScroll=null;render()}
+  else if(a==='tlDeps'||a==='tlGroup'||a==='tlEdit'){const k={tlDeps:'tl.deps',tlGroup:'tl.group',tlEdit:'tl.edit'}[a];const on=pref(k,'0')!=='1';setPref(k,on?'1':'0');el.setAttribute('aria-checked',String(on));setTimeout(render,matchMedia('(prefers-reduced-motion:reduce)').matches?0:180)}
   else if(a==='newGoal')openGoal();
   else if(a==='editGoal')openGoal(id);
   else if(a==='toggle'){const t=db.tasks.find(t=>t.id===id),done=el.checked;if(done&&blockers(t).finish.length){render();return}t.status=done?'done':'open';t.doneAt=done?today():'';t.updatedAt=now();done?spawnNext(t):undoNext(t);save();render()}
@@ -16,7 +20,7 @@ $('#main').onclick=e=>{
   else if(a==='mode'){sum.mode=el.dataset.v;render()}
   else if(a==='prev'||a==='next'){const s=a==='next'?1:-1;if(sum.mode==='year')sum.y+=s;else{sum.m+=s;if(sum.m<0){sum.m=11;sum.y--}if(sum.m>11){sum.m=0;sum.y++}}render()}
   else if(a==='sync')syncNow();
-  else if(a==='tl'){tlShift=el.dataset.d==='0'?0:tlShift+Number(el.dataset.d);render()}
+  else if(a==='tl')tlNav(Number(el.dataset.d))
   else if(a==='quick'){
     const q=el.dataset.q,d=new Date();sum.to=today();
     if(q==='30d')sum.from=addDays(sum.to,-29);
