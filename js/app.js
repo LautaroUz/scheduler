@@ -17,6 +17,7 @@ $('#main').onclick=e=>{
   else if(a==='export')download('plan-backup-'+today()+'.json',JSON.stringify(db,null,1),'application/json');
   else if(a==='import')$('#imp').click();
   else if(a==='sync')syncNow();
+  else if(a==='tl'){tlShift=el.dataset.d==='0'?0:tlShift+Number(el.dataset.d);render()}
   else if(a==='quick'){
     const q=el.dataset.q,d=new Date();sum.to=today();
     if(q==='30d')sum.from=addDays(sum.to,-29);

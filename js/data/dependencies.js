@@ -22,3 +22,14 @@ function reaches(from,target,seen=new Set()){
   const t=db.tasks.find(x=>x.id===from);
   return !!t&&(t.deps||[]).some(d=>reaches(d.id,target,seen));
 }
+
+/* Open prerequisites whose dates clash with this task's schedule */
+function conflicts(t){
+  if(t.status==='done')return[];
+  const s=t.start||t.deadline,e=t.deadline;
+  return depTasks(t).filter(d=>{
+    const a=d.task;if(a.status==='done')return false;
+    const as=a.start||a.deadline,ae=a.deadline;
+    return d.type==='fs'?s<ae:d.type==='ss'?s<as:d.type==='ff'?e<ae:e<as;
+  }).map(d=>d.task);
+}

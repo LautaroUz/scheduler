@@ -1,12 +1,13 @@
 /* Task row */
 function row(x){
   const g=goalOf(x.goalId),open=x.status!=='done',bad=open&&x.deadline<today(),ns=notesOf(x.id),n=ns[0],bl=blockers(x);
-  const lockF=open&&bl.finish.length,lockS=bl.start.length,p=pr(x);
+  const lockF=open&&bl.finish.length,lockS=bl.start.length,p=pr(x),cf=open?conflicts(x):[];
   const when=x.start&&x.start<x.deadline?fmt(x.start)+' → '+fmt(x.deadline):fmt(x.deadline);
   const chips=[
     `<span class="chip ${bad?'chip-bad':''}">${when}</span>`,
     p!=='normal'?`<span class="chip ${p==='high'?'chip-bad':''}">${p==='high'?'High':'Low'} priority</span>`:'',
     g?`<span class="chip chip-goal">${esc(g.title)}</span>`:'',
+    cf.length?`<span class="chip chip-bad" title="Scheduled earlier than a requirement allows">⚠ Clashes with ${esc(cf.map(t=>t.title).join(', '))}</span>`:'',
     x.repeat?`<span class="chip">↻ ${x.repeat}</span>`:'',
     open&&x.startedAt?'<span class="chip chip-go">In progress</span>':''
   ].join('');
