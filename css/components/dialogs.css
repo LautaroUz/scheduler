@@ -17,3 +17,6 @@ dialog textarea{font:inherit;resize:vertical}
 .btns{position:sticky;bottom:0;display:flex;gap:.5rem;margin-top:1.2rem;padding:.8rem 0 .2rem;background:var(--surface)}
 .btns span{flex:1}
 .del{border-color:transparent;color:var(--danger)}
+dialog label.chk{display:flex;gap:.6rem;align-items:flex-start;margin-top:1rem;font-size:.9rem;font-weight:400;color:var(--text)}
+dialog label.chk input{width:auto;margin:.2rem 0 0}
+.pri.danger{background:var(--danger);border-color:var(--danger);color:var(--bg)}

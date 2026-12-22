@@ -1,5 +1,3 @@
-.hint{margin:.4rem 0 .6rem;font-size:.85rem;color:var(--text-muted)}
-.hint.bad{color:var(--danger);font-weight:600}
 .tl{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
 .tlin{--rh:2.4rem;--hh:2.6rem;--lw:10rem;position:relative;min-width:720px}
 .tlr{display:grid;grid-template-columns:var(--lw) 1fr;height:var(--rh);align-items:stretch;border-bottom:1px solid var(--border)}

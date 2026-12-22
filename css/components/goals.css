@@ -1,2 +1,4 @@
-.goal{padding:.7rem 0;border-bottom:1px solid var(--border)}
-.goal .top{display:flex;justify-content:space-between;gap:1rem;margin-bottom:.4rem}
+.goal{margin:.5rem 0;padding:.9rem 1rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
+.goal .top{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:.6rem}
+.goal .dl{font-weight:600;color:var(--accent)}
+.goal .bar{height:.6rem}

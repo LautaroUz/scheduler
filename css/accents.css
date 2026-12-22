@@ -1,0 +1,13 @@
+/* Accent colour presets (lavender is the default in tokens.css) */
+:root[data-accent="rose"]{--accent:#b23a5e;--accent-ink:#ffffff;--accent-soft:#fbdde6;--on-accent-soft:#5c1d33}
+@media (prefers-color-scheme:dark){:root[data-accent="rose"]:not([data-theme="light"]){--accent:#ffb1c8;--accent-ink:#5e1133;--accent-soft:#5c2a3d;--on-accent-soft:#ffd9e3}}
+:root[data-accent="rose"][data-theme="dark"]{--accent:#ffb1c8;--accent-ink:#5e1133;--accent-soft:#5c2a3d;--on-accent-soft:#ffd9e3}
+:root[data-accent="mint"]{--accent:#2f7d62;--accent-ink:#ffffff;--accent-soft:#d3efe3;--on-accent-soft:#123d2d}
+@media (prefers-color-scheme:dark){:root[data-accent="mint"]:not([data-theme="light"]){--accent:#8fd9b9;--accent-ink:#00382a;--accent-soft:#25493b;--on-accent-soft:#c9f0de}}
+:root[data-accent="mint"][data-theme="dark"]{--accent:#8fd9b9;--accent-ink:#00382a;--accent-soft:#25493b;--on-accent-soft:#c9f0de}
+:root[data-accent="peach"]{--accent:#a8561d;--accent-ink:#ffffff;--accent-soft:#fde1cd;--on-accent-soft:#5a2a0c}
+@media (prefers-color-scheme:dark){:root[data-accent="peach"]:not([data-theme="light"]){--accent:#ffb88a;--accent-ink:#4a1f00;--accent-soft:#5e3a22;--on-accent-soft:#ffddc6}}
+:root[data-accent="peach"][data-theme="dark"]{--accent:#ffb88a;--accent-ink:#4a1f00;--accent-soft:#5e3a22;--on-accent-soft:#ffddc6}
+:root[data-accent="sky"]{--accent:#2b6cb0;--accent-ink:#ffffff;--accent-soft:#d6e7fa;--on-accent-soft:#12365d}
+@media (prefers-color-scheme:dark){:root[data-accent="sky"]:not([data-theme="light"]){--accent:#9ecbff;--accent-ink:#00325b;--accent-soft:#25405e;--on-accent-soft:#d3e5ff}}
+:root[data-accent="sky"][data-theme="dark"]{--accent:#9ecbff;--accent-ink:#00325b;--accent-soft:#25405e;--on-accent-soft:#d3e5ff}

@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Plan</title>
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#f9f6fd">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-maskable-512.png">
 <link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/accents.css">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/components/nav.css">
 <link rel="stylesheet" href="css/components/task-row.css">
@@ -16,7 +17,9 @@
 <link rel="stylesheet" href="css/components/timeline.css">
 <link rel="stylesheet" href="css/components/goals.css">
 <link rel="stylesheet" href="css/components/meter.css">
+<link rel="stylesheet" href="css/components/segmented.css">
 <link rel="stylesheet" href="css/components/summary.css">
+<link rel="stylesheet" href="css/components/settings.css">
 <link rel="stylesheet" href="css/components/notes.css">
 <link rel="stylesheet" href="css/components/dialogs.css">
 <link rel="stylesheet" href="css/components/sync-bar.css">
@@ -32,7 +35,7 @@
     <button data-v="goals"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4M6 5h11l-2 4 2 4H6"/></svg></span><span>Goals</span></button>
     <button data-v="summary"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-7"/></svg></span><span>Summary</span></button>
   </nav>
-  <button id="theme" class="theme" type="button" aria-label="Change theme"></button>
+  <div class="settings"><button id="settings" class="cog" type="button" aria-label="Settings" aria-haspopup="true" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="menu" class="menu" hidden></div></div>
 </header>
 <main id="main"></main>
 <dialog id="dlg"></dialog>
@@ -48,7 +51,7 @@
 <script src="js/data/recurrence.js"></script>
 <script src="js/data/export.js"></script>
 <script src="js/components/meter.js"></script>
-<script src="js/components/theme-toggle.js"></script>
+<script src="js/components/settings.js"></script>
 <script src="js/components/nav.js"></script>
 <script src="js/components/task-row.js"></script>
 <script src="js/components/tasks.js"></script>

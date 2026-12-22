@@ -1,4 +1,4 @@
-const CACHE = 'plan-v11';
+const CACHE = 'plan-v12';
 const FILES = [
   './',
   './index.html',
@@ -30,7 +30,6 @@ const FILES = [
   './js/data/recurrence.js',
   './js/data/export.js',
   './js/components/meter.js',
-  './js/components/theme-toggle.js',
   './js/components/nav.js',
   './js/components/task-row.js',
   './js/components/tasks.js',
@@ -40,7 +39,12 @@ const FILES = [
   './js/components/task-dialog.js',
   './js/components/goal-dialog.js',
   './js/components/sync-bar.js',
-  './js/app.js'
+  './js/app.js',
+  './css/accents.css',
+  './css/components/segmented.css',
+  './css/components/settings.css',
+  './js/components/settings.js',
+  './icon-maskable-512.png'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));

@@ -1,0 +1,58 @@
+/* Settings: cogwheel menu with theme, accent colour, Google account and data deletion */
+const THEME_LABEL={auto:'Auto',light:'Light',dark:'Dark'};
+const ACCENTS={lavender:'#6b52ae',rose:'#b23a5e',mint:'#2f7d62',peach:'#a8561d',sky:'#2b6cb0'};
+const pref=(k,d)=>{try{return localStorage.getItem('plan.'+k)||d}catch(e){return d}};
+const setPref=(k,v)=>{try{localStorage.setItem('plan.'+k,v)}catch(e){}};
+function applyAppearance(){
+  const r=document.documentElement,t=pref('theme','auto'),a=pref('accent','lavender');
+  if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);
+  if(a==='lavender')r.removeAttribute('data-accent');else r.setAttribute('data-accent',a);
+  const meta=document.querySelector('meta[name=theme-color]');
+  if(meta)meta.content=getComputedStyle(r).getPropertyValue('--bg').trim()||meta.content;
+}
+function paintMenu(){
+  const t=pref('theme','auto'),a=pref('accent','lavender'),linked=wasSynced||hasToken();
+  $('#menu').innerHTML=`
+  <div class="mn-sec"><div class="mn-lbl">Theme</div><div class="seg">${Object.keys(THEME_LABEL).map(k=>`<button data-set="theme" data-v="${k}" class="${t===k?'on':''}" aria-pressed="${t===k}">${THEME_LABEL[k]}</button>`).join('')}</div></div>
+  <div class="mn-sec"><div class="mn-lbl">Colour</div><div class="sw">${Object.entries(ACCENTS).map(([k,c])=>`<button data-set="accent" data-v="${k}" style="background:${c}" aria-label="${k}" title="${k}" aria-pressed="${a===k}"></button>`).join('')}</div></div>
+  <div class="mn-sec"><div class="mn-lbl">Google Drive</div><p class="mn-txt">${hasToken()?'Connected.':linked?'Signed in before. Press Sync to reconnect.':'Not connected.'}</p>${linked?'<button data-set="disconnect">Disconnect Google account</button><p class="mn-note">Signs this device out and revokes access while the session is active. To remove it completely, use the permissions page of your Google Account.</p>':''}</div>
+  <div class="mn-sec"><div class="mn-lbl">Data</div><button class="del" data-set="wipe">Delete all data…</button></div>`;
+}
+function disconnectGoogle(){
+  if(token&&window.google&&google.accounts)google.accounts.oauth2.revoke(token,()=>{});
+  token=null;tokenExp=0;tokenClient=null;wasSynced=false;sessionSynced=false;
+  try{localStorage.removeItem('plan.sync')}catch(e){}
+  setSync('Disconnected from Google');render();
+}
+function confirmWipe(){
+  const linked=wasSynced||hasToken();
+  $('#dlg').innerHTML=`<form method="dialog" id="f"><h2 class="dlg-title">Delete all data?</h2>
+  <p class="mn-txt">Every task, goal and note on this device will be permanently removed. This can’t be undone.</p>
+  ${linked?'<label class="chk"><input type="checkbox" id="wd"><span>Also delete the synced copy in Google Drive. Otherwise your next sync would bring everything back.</span></label>':''}
+  <div class="btns"><span></span><button type="button" id="cx">Cancel</button><button type="button" class="pri danger" id="ok">Delete everything</button></div></form>`;
+  $('#dlg').showModal();
+  $('#cx').onclick=()=>$('#dlg').close();
+  $('#ok').onclick=async()=>{
+    const drv=!!($('#wd')&&$('#wd').checked);
+    $('#ok').disabled=true;
+    if(drv){
+      try{const id=await findFile();if(id)await drive('drive/v3/files/'+id,{method:'DELETE'})}
+      catch(e){alert('Could not delete the Drive copy ('+e.message+'). Nothing was deleted.');$('#ok').disabled=false;return}
+    }
+    db.tasks=[];db.goals=[];db.notes=[];save(true);render();$('#dlg').close();
+  };
+}
+const cog=$('#settings'),menu=$('#menu');
+function openMenu(o){menu.hidden=!o;cog.setAttribute('aria-expanded',String(o));if(o)paintMenu()}
+cog.onclick=()=>openMenu(menu.hidden);
+document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!cog.contains(e.target))openMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){openMenu(false);cog.focus()}});
+menu.onclick=e=>{
+  const b=e.target.closest('[data-set]');if(!b)return;
+  const k=b.dataset.set;
+  if(k==='theme'||k==='accent'){setPref(k,b.dataset.v);applyAppearance();paintMenu()}
+  else if(k==='disconnect'){disconnectGoogle();paintMenu()}
+  else if(k==='wipe'){openMenu(false);confirmWipe()}
+};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyAppearance);
+applyAppearance();

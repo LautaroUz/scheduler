@@ -1,6 +1,5 @@
 .appbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:1rem;padding:.6rem 1rem;background:var(--bg)}
 .brand{font:600 1.3rem var(--font-display);color:var(--text)}
-.theme{margin-left:auto;flex:none;white-space:nowrap;font-size:.8rem;padding:.35rem .8rem;color:var(--text-muted)}
 nav{display:flex;gap:.25rem;position:absolute;left:50%;transform:translateX(-50%)}
 nav button{display:flex;align-items:center;gap:.5rem;border:0;border-radius:var(--radius-pill);padding:.45rem 1rem;color:var(--text-muted)}
 nav button:hover{background:var(--surface-2)}

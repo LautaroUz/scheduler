@@ -3,7 +3,7 @@ const CLIENT_ID='33692043447-2bk5pel408flupmttknos4d90tphcavk.apps.googleusercon
 const SCOPE='https://www.googleapis.com/auth/drive.appdata';
 const FILE_NAME='plan-data.json';
 let sessionSynced=false;
-const wasSynced=(()=>{try{return localStorage.getItem('plan.sync')==='1'}catch(e){return false}})();
+let wasSynced=(()=>{try{return localStorage.getItem('plan.sync')==='1'}catch(e){return false}})();
 let token=null,tokenExp=0,tokenClient=null,pending=null,syncing=false,syncTimer=null,syncMsg='Not synced yet';
 function setSync(m){syncMsg=m;const el=$('#syncmsg');if(el)el.textContent=m}
 function hasToken(){return token&&Date.now()<tokenExp-60000}
