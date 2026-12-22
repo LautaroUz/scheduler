@@ -1,7 +1,7 @@
 /* Search and filters above the task list */
 .fb{position:relative;display:flex;align-items:center;gap:.5rem;margin:.8rem 0 .4rem}
-.fb input{padding:.55rem 1rem;border:1px solid var(--border);border-radius:var(--radius-pill);background-color:var(--surface)}
-.fb input{flex:1;min-width:12rem;padding-left:2.4rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8196' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:.85rem center;background-size:1.1rem}
+.fb>input{padding:.55rem 1rem;border:1px solid var(--border);border-radius:var(--radius-pill);background-color:var(--surface)}
+.fb>input{flex:1;min-width:12rem;padding-left:2.4rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8196' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:.85rem center;background-size:1.1rem}
 .fbtn{position:relative;display:grid;place-items:center;flex:none;width:2.75rem;height:2.75rem;padding:0;border-radius:50%;background:var(--surface);color:var(--text-muted)}
 .fbtn:hover{background:var(--surface-2)}
 .fbtn svg{width:1.3rem;height:1.3rem;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -18,3 +18,14 @@
 .fchips button[aria-pressed="true"]::before{content:"✓ "}
 .fclr{display:block;margin:1rem 0 0 auto;border:0;padding:.25rem .5rem;color:var(--danger);font-size:.88rem}
 .fclr:disabled{opacity:.4;cursor:default}
+.frange{display:flex;align-items:center;gap:.5rem;margin-top:.5rem;font-size:.85rem;color:var(--text-muted)}
+.frange input{flex:1;min-width:0;padding:.3rem .6rem}
+.pset{display:inline-flex;align-items:center;border:1px solid var(--border);border-radius:var(--radius-pill);overflow:hidden}
+.pset button{border:0;border-radius:0;padding:.25rem .6rem;font-size:.88rem}
+.pset button:first-child{padding-left:.8rem}
+.pset .pdel{color:var(--text-muted);padding:.25rem .6rem .25rem .3rem}
+.pset .pdel:hover{color:var(--danger)}
+.padd{border-style:dashed;color:var(--accent)}
+.pname{display:flex;gap:.5rem;margin-top:.5rem}
+.pname input{flex:1;min-width:0;padding:.35rem .8rem;border:1px solid var(--border);border-radius:var(--radius-pill);background:var(--surface)}
+.pname .pri{padding:.3rem 1rem}

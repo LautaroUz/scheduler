@@ -8,4 +8,4 @@ const now=()=>new Date().toISOString();
 const live=a=>a.filter(x=>!x.deleted);
 const goalOf=id=>db.goals.find(g=>g.id===id&&!g.deleted);
 const pr=t=>t.priority||'normal',PR={high:2,normal:1,low:0};
-const notesOf=id=>live(db.notes).filter(n=>n.taskId===id).sort((a,b)=>b.date.localeCompare(a.date)||(b.updatedAt||'').localeCompare(a.updatedAt||''));
+const notesOf=id=>live(db.notes).filter(n=>n.taskId===id).sort((a,b)=>a.pos!=null&&b.pos!=null?a.pos-b.pos:b.date.localeCompare(a.date)||(b.updatedAt||'').localeCompare(a.updatedAt||''));

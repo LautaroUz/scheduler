@@ -3,7 +3,7 @@ const sel={kind:'',ids:new Set()};
 const HOLD=1000;
 const selBar=document.createElement('div');
 selBar.id='selbar';selBar.className='selbar';selBar.hidden=true;
-selBar.innerHTML='<span id="selcount"></span><button type="button" data-sel="all">Select all</button><button type="button" data-sel="start">Start</button><button type="button" class="pri" data-sel="done">Mark done</button><button type="button" class="dangerbtn" data-sel="del">Delete</button><button type="button" class="selx" data-sel="x" aria-label="Cancel selection" data-hint="Cancel">✕</button>';
+selBar.innerHTML='<span id="selcount"></span><button type="button" data-sel="all">Select all</button><button type="button" data-sel="start">Start</button><button type="button" class="pri" data-sel="done">Mark done</button><button type="button" data-sel="reopen">Mark open</button><button type="button" class="dangerbtn" data-sel="del">Delete</button><button type="button" class="selx" data-sel="x" aria-label="Cancel selection" data-hint="Cancel">✕</button>';
 document.body.appendChild(selBar);
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 function selUpdate(){
@@ -15,6 +15,10 @@ function selUpdate(){
   const total=[...document.querySelectorAll('.swipe[data-id]')].filter(w=>kindOf(w)===sel.kind).length;
   selBar.querySelector('[data-sel=all]').hidden=sel.ids.size>=total;
   selBar.querySelector('[data-sel=start]').hidden=sel.kind!=='task';
+  const its=[...sel.ids].map(i=>sel.kind==='task'?db.tasks.find(t=>t.id===i):db.goals.find(g=>g.id===i)).filter(Boolean);
+  const dn=its.map(i=>sel.kind==='task'?i.status==='done':goalDone(i));
+  selBar.querySelector('[data-sel=done]').hidden=!dn.some(d=>!d);
+  selBar.querySelector('[data-sel=reopen]').hidden=!dn.some(d=>d);
 }
 function selClear(){sel.ids.clear();sel.kind='';render()}
 function selToggle(id){
@@ -59,6 +63,7 @@ selBar.onclick=e=>{
   else if(k==='del')askDelete(sel.kind,ids);
   else if(k==='done')bulkDone(sel.kind,ids);
   else if(k==='start')bulkStart(ids);
+  else if(k==='reopen')bulkOpen(sel.kind,ids);
 };
 function selToggleRefresh(){document.querySelectorAll('.swipe[data-id]').forEach(w=>w.classList.toggle('sel',sel.ids.has(w.dataset.id)));selUpdate()}
 
@@ -81,9 +86,10 @@ function askDelete(kind,ids,back){
   };
 }
 
-/* Mark done: tasks directly; goals complete every open task linked to them (in dependency order) */
+/* Mark done: tasks directly; goals are flagged done and complete every open task linked to them (in dependency order) */
 function finishTask(t){t.status='done';t.doneAt=today();t.updatedAt=now();spawnNext(t)}
 function bulkDone(kind,ids){
+  const gs=kind==='goal'?ids.map(id=>db.goals.find(g=>g.id===id)).filter(g=>g&&!goalDone(g)):[];
   let targets=kind==='task'?ids.map(id=>db.tasks.find(t=>t.id===id)).filter(t=>t&&!t.deleted):live(db.tasks).filter(t=>ids.includes(t.goalId));
   targets=targets.filter(t=>t.status!=='done');
   const changed=[];
@@ -93,10 +99,27 @@ function bulkDone(kind,ids){
     if(!any)break;
   }
   const skipped=targets.length-changed.length;
-  if(!changed.length){toast(targets.length?'Blocked by requirements, nothing was marked done':'Nothing to mark done',()=>{});return}
+  gs.forEach(g=>{g.done=true;g.updatedAt=now()});
+  if(!changed.length&&!gs.length){toast(targets.length?'Blocked by requirements, nothing was marked done':'Nothing to mark done',()=>{});return}
   sel.ids.clear();sel.kind='';save();render();
-  toast(plural(changed.length,'task')+' marked done'+(skipped?', '+skipped+' blocked skipped':''),()=>{
-    changed.forEach(t=>{undoNext(t);t.status='open';t.doneAt='';t.updatedAt=now()});save();render();
+  const msg=(kind==='goal'?plural(gs.length,'goal')+' marked done'+(changed.length?' · '+plural(changed.length,'task')+' completed':''):plural(changed.length,'task')+' marked done')+(skipped?', '+skipped+' blocked skipped':'');
+  toast(msg,()=>{
+    changed.forEach(t=>{undoNext(t);t.status='open';t.doneAt='';t.updatedAt=now()});
+    gs.forEach(g=>{g.done=false;g.updatedAt=now()});save();render();
+  });
+}
+/* Mark open: reopens done tasks (and for goals clears the done flag and reopens all their tasks) */
+function bulkOpen(kind,ids){
+  const gs=kind==='goal'?ids.map(id=>db.goals.find(g=>g.id===id)).filter(g=>g&&goalDone(g)):[];
+  const ts=(kind==='task'?ids.map(id=>db.tasks.find(t=>t.id===id)).filter(t=>t&&!t.deleted):live(db.tasks).filter(t=>ids.includes(t.goalId))).filter(t=>t.status==='done');
+  const prev=ts.map(t=>{const nx=t.nextId&&db.tasks.find(x=>x.id===t.nextId);return{t,doneAt:t.doneAt,nextId:t.nextId,nx,wasLive:!!(nx&&!nx.deleted)}});
+  ts.forEach(t=>{undoNext(t);t.status='open';t.doneAt='';t.updatedAt=now()});
+  gs.forEach(g=>{g.done=false;g.updatedAt=now()});
+  if(!ts.length&&!gs.length){toast('Nothing to reopen',()=>{});return}
+  sel.ids.clear();sel.kind='';save();render();
+  toast((kind==='goal'?plural(gs.length,'goal')+' reopened'+(ts.length?' · '+plural(ts.length,'task')+' reopened':''):plural(ts.length,'task')+' reopened'),()=>{
+    prev.forEach(p=>{p.t.status='done';p.t.doneAt=p.doneAt;p.t.nextId=p.nextId;p.t.updatedAt=now();if(p.nx&&p.wasLive&&p.nx.deleted){p.nx.deleted=false;p.nx.updatedAt=now()}});
+    gs.forEach(g=>{g.done=true;g.updatedAt=now()});save();render();
   });
 }
 

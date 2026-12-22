@@ -84,3 +84,8 @@
 .fabs .fab{position:static}
 .fab-alt{background:var(--surface);border-color:var(--border);color:var(--text);box-shadow:0 6px 18px rgba(30,15,60,.2)}
 @media (max-width:760px){.fabs{bottom:calc(4.8rem + env(safe-area-inset-bottom));right:1rem}}
+
+.row{cursor:pointer}
+.row:hover{border-color:var(--accent)}
+.row.done:hover{border-color:transparent}
+.selecting .row:hover{border-color:var(--border)}

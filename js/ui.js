@@ -32,3 +32,27 @@ function toast(msg,undo){
   t.querySelector('button').onclick=()=>{undo();t.hidden=true};
   clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},8000);
 }
+
+/* Every dialog closes when you click or tap outside its card, press Escape, or use Cancel.
+   If the dialog registered dlgDirty() and it reports changes, a "Discard changes?" bar asks first. */
+let dlgDirty=null;
+function closeDlg(){
+  const d=$('#dlg');if(!d.open)return;
+  if(!(dlgDirty&&dlgDirty())){d.close();return}
+  const f=d.querySelector('form'),btns=f&&f.querySelector('.btns');
+  if(!btns||f.querySelector('.discard'))return;
+  btns.hidden=true;
+  const bar=document.createElement('div');bar.className='btns discard';bar.setAttribute('role','alert');
+  bar.innerHTML='<strong>Discard your changes?</strong><span></span><button type="button" id="dk">Keep editing</button><button type="button" class="pri danger" id="dd">Discard</button>';
+  btns.after(bar);
+  $('#dk').onclick=()=>{bar.remove();btns.hidden=false};
+  $('#dd').onclick=()=>d.close();
+}
+(()=>{
+  const d=$('#dlg');let down=false;
+  const outside=e=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
+  d.addEventListener('pointerdown',e=>{down=e.target===d&&outside(e)});
+  d.addEventListener('click',e=>{if(down&&e.target===d&&outside(e))closeDlg();down=false});
+  d.addEventListener('cancel',e=>{e.preventDefault();closeDlg()});
+  d.addEventListener('close',()=>{dlgDirty=null});
+})();

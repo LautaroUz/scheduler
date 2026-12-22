@@ -1,51 +1,91 @@
-/* Task dialog (with notes and requirements) */
-function notesList(id){
-  const ns=notesOf(id);
-  return ns.length?ns.map(n=>`<div class="nl"><button type="button" class="x" data-nd="${n.id}" aria-label="Delete note">×</button><span class="dl">${fmtY(n.date)}</span> <span class="tag">${n.kind==='needs'?'needed':'progress'}</span><div class="nt">${esc(n.text)}</div></div>`).join(''):'<p class="dl">No notes yet.</p>';
+/* Task dialog: fields, notes and requirements (both expandable with +, drag to reorder). Everything is saved with Save task. */
+const GRIP='<span class="grip" role="img" aria-label="Drag to reorder" data-hint="Drag to reorder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>';
+const REQ='<span class="req" aria-hidden="true">*</span>';
+/* Hold the grip and drag to reorder the .item children of a list; done(ids) gets the new order */
+function sortable(list,done){
+  list.addEventListener('pointerdown',e=>{
+    const g=e.target.closest('.grip');if(!g||e.button>0)return;
+    const it=g.closest('.item');e.preventDefault();
+    it.classList.add('lift');
+    const move=ev=>{
+      if(ev.pointerId!==e.pointerId)return;
+      const others=[...list.querySelectorAll('.item:not(.lift)')];
+      const before=others.find(o=>{const r=o.getBoundingClientRect();return ev.clientY<r.top+r.height/2});
+      if(before){if(it.nextElementSibling!==before)list.insertBefore(it,before)}else if(list.lastElementChild!==it)list.appendChild(it);
+    };
+    const up=ev=>{
+      if(ev.pointerId!==e.pointerId)return;
+      document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
+      it.classList.remove('lift');done([...list.querySelectorAll('.item')].map(i=>i.dataset.i));
+    };
+    document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+  });
 }
 function openTask(id){
   const x=id?db.tasks.find(t=>t.id===id):{title:'',start:'',deadline:today(),goalId:'',priority:'normal'};
-  const goals=live(db.goals);
-    let deps=(x.deps||[]).map(d=>({...d}));
+  const tid=id||uid(),goals=live(db.goals);
+  let deps=(x.deps||[]).map(d=>({...d}));
+  let ns=id?notesOf(id).map(n=>({...n})):[];
+  const depTask=d=>{const a=db.tasks.find(t=>t.id===d.id);return a&&!a.deleted?a:null};
+  const paintNotes=()=>{
+    $('#cn').textContent=ns.length||'';
+    $('#nl').innerHTML=ns.length?ns.map(n=>`<div class="item" data-i="${n.id}">${GRIP}<div class="ib"><span class="dl">${fmtY(n.date)}</span> <span class="tag">${n.kind==='needs'?'needed':'progress'}</span><div class="nt">${esc(n.text)}</div></div><button type="button" class="x" data-nd="${n.id}" aria-label="Delete note">×</button></div>`).join(''):'<p class="dl none">No notes yet</p>';
+  };
   const paintDeps=()=>{
-    $('#dp').innerHTML=deps.map((d,i)=>{const a=db.tasks.find(t=>t.id===d.id);
-      return a&&!a.deleted?`<div class="nl"><button type="button" class="x" data-dx="${i}" aria-label="Remove">×</button><span class="tag">${DEP[d.type]}</span> ${esc(a.title)} <span class="dl">${a.status==='done'?'done':'open'}</span></div>`:''}).join('')||'<p class="dl">No requirements.</p>';
+    const shown=deps.filter(depTask);
+    $('#cr').textContent=shown.length||'';
+    $('#dp').innerHTML=shown.length?shown.map(d=>{const a=depTask(d);return`<div class="item" data-i="${d.id}">${GRIP}<div class="ib"><span class="tag">${DEP[d.type]}</span> ${esc(a.title)} <span class="dl">${a.status==='done'?'done':'open'}</span></div><button type="button" class="x" data-dx="${d.id}" aria-label="Remove requirement">×</button></div>`}).join(''):'<p class="dl none">No requirements</p>';
     const c=live(db.tasks).filter(t=>t.id!==id&&!deps.some(d=>d.id===t.id)&&!(id&&reaches(t.id,id)));
     $('#dc').innerHTML=c.map(t=>`<option value="${t.id}">${esc(t.title)} (${fmt(t.deadline)})</option>`).join('');
     $('#da').disabled=!c.length;
   };
-  $('#dlg').innerHTML=`<form method="dialog" id="f"><h2 class="dlg-title">${id?'Edit task':'New task'}</h2>
-  <label>Title<input name="title" required value="${esc(x.title)}"></label>
-  <div class="two"><label>Starts (optional, for a period)<input type="date" name="start" value="${x.start||''}"></label><label>Due date<input type="date" name="deadline" required value="${x.deadline}"></label></div>
+  const box=(k,title,btn)=>`<section class="dsec"><div class="dsh"><h2 class="sec">${title}<span id="c${k}"></span></h2><button type="button" class="addbtn" id="p${k}" aria-expanded="false" aria-controls="b${k}" aria-label="${btn}" data-hint="${btn}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
+  $('#dlg').innerHTML=`<form method="dialog" id="f" class="split"><div class="dlg-body"><h2 class="dlg-title">${id?'Edit task':'New task'}</h2><p class="reqnote">${REQ} Required</p>
+  <label>Title ${REQ}<input name="title" required value="${esc(x.title)}"></label>
+  <div class="two"><label>Starts (optional, for a period)<input type="date" name="start" value="${x.start||''}"></label><label>Due date ${REQ}<input type="date" name="deadline" required value="${x.deadline}"></label></div>
   <div class="two"><label>Priority<select name="priority">${['high','normal','low'].map(p=>`<option value="${p}" ${pr(x)===p?'selected':''}>${p[0].toUpperCase()+p.slice(1)}</option>`).join('')}</select></label>
   <label>Goal<select name="goalId"><option value="">None</option>${goals.map(g=>`<option value="${g.id}" ${g.id===x.goalId?'selected':''}>${esc(g.title)} (${g.year})</option>`).join('')}</select></label></div>
   <label>Repeats<select name="repeat">${[['','Never'],['daily','Daily'],['weekly','Weekly'],['monthly','Monthly'],['yearly','Yearly']].map(r=>`<option value="${r[0]}" ${(x.repeat||'')===r[0]?'selected':''}>${r[1]}</option>`).join('')}</select></label>
-    <label>Started on (optional)<input type="date" name="startedAt" value="${x.startedAt||''}"></label>
-  ${id?`<h2 class="sec">Notes</h2><div id="nl">${notesList(id)}</div>
-  <div class="two"><label>Date<input type="date" id="nd" value="${today()}"></label><label>Type<select id="nk"><option value="progress">Progress</option><option value="needs">Needed to continue</option></select></label></div>
-  <label>New note<textarea id="nt" rows="3"></textarea></label><button type="button" id="na" class="soft">Add note</button>`:'<p class="dl">You can add notes once the task is saved.</p>'}
-    <h2 class="sec">Requirements</h2><p class="dl">This task depends on:</p><div id="dp"></div>
-  <div class="two"><label>Task<select id="dc"></select></label><label>Type<select id="dt">${Object.entries(DEP).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label></div>
-  <button type="button" id="da" class="soft">Add requirement</button>
-  <div class="btns">${id?'<button type="button" class="del" id="del">Delete</button>':''}<span></span><button type="button" id="cx">Cancel</button><button class="pri">Save task</button></div></form>`;
+  <label>Started on (optional)<input type="date" name="startedAt" value="${x.startedAt||''}"></label>
+  ${box('n','Notes','Add a note')}<div class="addbox" id="bn" inert><div class="abi"><div class="two"><label>Date<input type="date" id="nd" value="${today()}"></label><label>Type<select id="nk"><option value="progress">Progress</option><option value="needs">Needed to continue</option></select></label></div>
+  <label>Note<textarea id="nt" rows="3"></textarea></label><button type="button" id="na" class="soft">Add note</button></div></div><div class="slist" id="nl"></div></section>
+  ${box('r','Requirements','Add a requirement')}<div class="addbox" id="br" inert><div class="abi"><div class="two"><label>This task depends on<select id="dc"></select></label><label>Type<select id="dt">${Object.entries(DEP).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label></div>
+  <button type="button" id="da" class="soft">Add requirement</button></div></div><div class="slist" id="dp"></div></section>
+  </div><div class="btns">${id?'<button type="button" class="del" id="del">Delete</button>':''}<span></span><button type="button" id="cx">Cancel</button><button class="pri">Save task</button></div></form>`;
   $('#dlg').showModal();
-    paintDeps();
-  $('#da').onclick=()=>{const tid=$('#dc').value;if(!tid)return;deps.push({id:tid,type:$('#dt').value});paintDeps()};
-  $('#dp').onclick=e=>{const b=e.target.closest('[data-dx]');if(!b)return;deps.splice(+b.dataset.dx,1);paintDeps()};
-  $('#f').onsubmit=()=>{const d=Object.fromEntries(new FormData($('#f')));
+  paintNotes();paintDeps();
+  /* expandable add boxes */
+  for(const k of['n','r']){
+    $('#p'+k).onclick=()=>{
+      const b=$('#b'+k),open=!b.classList.contains('open');
+      b.classList.toggle('open',open);b.inert=!open;$('#p'+k).setAttribute('aria-expanded',String(open));
+      if(open)setTimeout(()=>b.querySelector('textarea,select')?.focus(),200);
+    };
+  }
+  $('#na').onclick=()=>{const t=$('#nt').value.trim();if(!t){$('#nt').focus();return}
+    ns.unshift({id:uid(),taskId:tid,date:$('#nd').value||today(),kind:$('#nk').value,text:t});$('#nt').value='';paintNotes()};
+  $('#nl').onclick=e=>{const b=e.target.closest('[data-nd]');if(!b)return;ns=ns.filter(n=>n.id!==b.dataset.nd);paintNotes()};
+  $('#da').onclick=()=>{const t=$('#dc').value;if(!t)return;deps.push({id:t,type:$('#dt').value});paintDeps()};
+  $('#dp').onclick=e=>{const b=e.target.closest('[data-dx]');if(!b)return;deps=deps.filter(d=>d.id!==b.dataset.dx);paintDeps()};
+  sortable($('#nl'),ids=>{ns=ids.map(i=>ns.find(n=>n.id===i))});
+  sortable($('#dp'),ids=>{const hidden=deps.filter(d=>!depTask(d));deps=[...ids.map(i=>deps.find(d=>d.id===i)),...hidden]});
+  /* discard guard */
+  const snap=()=>JSON.stringify([Object.fromEntries(new FormData($('#f'))),deps,ns.map(n=>n.id),$('#nt').value.trim()]);
+  const base=snap();dlgDirty=()=>snap()!==base;
+  $('#f').onsubmit=()=>{
+    const d=Object.fromEntries(new FormData($('#f')));
+    const pend=$('#nt').value.trim();if(pend)ns.unshift({id:uid(),taskId:tid,date:$('#nd').value||today(),kind:$('#nk').value,text:pend});
     if(d.start&&d.start>d.deadline)d.start='';
     d.deps=deps;
     const bs=blockers({...x,...d}).start;
     if(d.startedAt&&!x.startedAt&&bs.length){alert('Cannot mark as started yet. Waiting on: '+[...new Set(bs)].join(', ')+'.');d.startedAt=''}
-    if(id)Object.assign(x,d,{updatedAt:now()});else db.tasks.push({id:uid(),status:'open',doneAt:'',...d,updatedAt:now()});
+    if(id)Object.assign(x,d,{updatedAt:now()});else db.tasks.push({id:tid,status:'open',doneAt:'',...d,updatedAt:now()});
+    const keep=new Set(ns.map(n=>n.id));
+    db.notes.forEach(n=>{if(n.taskId===tid&&!n.deleted&&!keep.has(n.id)){n.deleted=true;n.updatedAt=now()}});
+    ns.forEach((n,i)=>{const o=db.notes.find(z=>z.id===n.id);
+      if(o){if(o.pos!==i){o.pos=i;o.updatedAt=now()}}
+      else db.notes.push({id:n.id,taskId:tid,date:n.date,kind:n.kind,text:n.text,pos:i,updatedAt:now()})});
     save();render()};
-  $('#cx').onclick=()=>$('#dlg').close();
-  if(id){
-    $('#del').onclick=()=>askDelete('task',[id],()=>openTask(id));
-    $('#na').onclick=()=>{const t=$('#nt').value.trim();if(!t)return;
-      db.notes.push({id:uid(),taskId:id,date:$('#nd').value||today(),kind:$('#nk').value,text:t,updatedAt:now()});
-      save();$('#nt').value='';$('#nl').innerHTML=notesList(id);render()};
-    $('#nl').onclick=e=>{const bt=e.target.closest('[data-nd]');if(!bt)return;
-      const n=db.notes.find(n=>n.id===bt.dataset.nd);n.deleted=true;n.updatedAt=now();save();$('#nl').innerHTML=notesList(id);render()};
-  }
+  $('#cx').onclick=closeDlg;
+  if(id)$('#del').onclick=()=>askDelete('task',[id],()=>openTask(id));
 }

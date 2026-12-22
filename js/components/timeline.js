@@ -7,11 +7,11 @@ const dayStr=n=>fmtY(fromNum(n));
 /* The chart renders three windows side by side (before, current, after) inside a horizontally scrolling box */
 function tlWindow(){
   const td=today();
-  if(tlMode()==='months'){
-    const d=new Date(),y=d.getFullYear(),m=d.getMonth()+tlShift,w0=Date.UTC(y,m-13,1)/864e5,end=Date.UTC(y,m+23,1)/864e5;
-    const ticks=Array.from({length:36},(_,i)=>{const t=new Date(Date.UTC(y,m-13+i,1));
+  if(tlMode()==='months'||tlMode()==='quarter'){
+    const q=tlMode()==='quarter',u=q?3:12,d=new Date(),y=d.getFullYear(),m=d.getMonth()+tlShift,w0=Date.UTC(y,m-1-u,1)/864e5,end=Date.UTC(y,m-1+2*u,1)/864e5;
+    const ticks=Array.from({length:3*u},(_,i)=>{const t=new Date(Date.UTC(y,m-1-u+i,1));
       return{n:t/864e5,label:t.toLocaleDateString(undefined,{month:'short',timeZone:'UTC',...(i===0||t.getUTCMonth()===0?{year:'numeric'}:{})})}});
-    return{w0,N:end-w0,ticks,step:3,unit:12};
+    return{w0,N:end-w0,ticks,step:q?1:3,unit:u};
   }
   if(tlMode()==='days'){
     const w0=dnum(td)-3+tlShift-14;
@@ -67,7 +67,7 @@ function vTimeline(){
   const m=tlMode(),st=tlWindow().step,tg=(a,l,on)=>`<button type="button" class="tgl" role="switch" data-act="${a}" aria-checked="${on}"><span class="knob"><i></i></span>${l}</button>`;
   return head('Timeline',`<span><button data-act="tl" data-d="-${st}" aria-label="Back" data-hint="Previous period">‹</button> <button data-act="tl" data-d="0">Today</button> <button data-act="tl" data-d="${st}" aria-label="Forward" data-hint="Next period">›</button></span>`)+
     filterBar()+
-    `<div class="tl-opts"><div class="seg"><button data-act="tlMode" data-v="days" class="${m==='days'?'on':''}">Days</button><button data-act="tlMode" data-v="weeks" class="${m==='weeks'?'on':''}">Weeks</button><button data-act="tlMode" data-v="months" class="${m==='months'?'on':''}">Months</button></div>
+    `<div class="tl-opts"><div class="seg"><button data-act="tlMode" data-v="days" class="${m==='days'?'on':''}">Days</button><button data-act="tlMode" data-v="weeks" class="${m==='weeks'?'on':''}">Weeks</button><button data-act="tlMode" data-v="quarter" class="${m==='quarter'?'on':''}">Quarter</button><button data-act="tlMode" data-v="months" class="${m==='months'?'on':''}">Months</button></div>
     <div class="tgls">${tg('tlDeps','Dependencies',tlOn('deps'))}${tg('tlGroup','Group by goal',tlOn('group'))}</div><div class="tgls tl-edit">${tg('tlEdit','Edit dates',tlOn('edit'))}</div></div>
     <p class="hint">Hover a line to see the task, click it for details. Turn on Edit dates to drag a line to move it, or its end dots to change the dates.</p>
     <div id="tlc">${tlChart()}</div>`+FAB;
