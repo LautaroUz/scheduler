@@ -1,16 +1,28 @@
 /* Views, render loop, global click handlers and startup */
 const views={tasks:vTasks,timeline:vTimeline,goals:vGoals,summary:vSummary};
-/* Collapsing a section near the bottom shortens the page, and the browser then jumps up to fit.
-   holdScroll keeps the page as tall as it was and the scroll position fixed; the extra space is released
-   as soon as you scroll up far enough that it is no longer needed, or when another view is drawn. */
-let holdH=false;
+/* Collapsing a section near the bottom shortens the page, and the browser would jump up to fit.
+   holdScroll keeps the old height for a moment, then shrinks it smoothly so the content slides instead of jumping. */
+let holdH=false,shrink=0;
+const docH=()=>document.documentElement.scrollHeight;
 function holdScroll(fn){
-  const m=$('#main'),y=scrollY,h=document.documentElement.scrollHeight;
-  m.style.minHeight=Math.max(parseFloat(m.style.minHeight)||0,h-m.offsetTop)+'px';
+  const m=$('#main'),y=scrollY,off=m.offsetTop;
+  cancelAnimationFrame(shrink);
+  const from=Math.max(parseFloat(m.style.minHeight)||0,docH()-off);
+  m.style.minHeight=from+'px';
   holdH=true;fn();holdH=false;scrollTo(0,y);
+  m.style.minHeight='';const nat=docH()-off;           // natural height after the change
+  m.style.minHeight=from+'px';scrollTo(0,y);
+  if(nat>=from||y+innerHeight<=docH()-from+nat||matchMedia('(prefers-reduced-motion:reduce)').matches){m.style.minHeight='';return}
+  const t0=performance.now(),D=320;
+  const step=t=>{
+    const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);
+    m.style.minHeight=(from+(nat-from)*e)+'px';
+    if(k<1)shrink=requestAnimationFrame(step);else m.style.minHeight='';
+  };
+  shrink=requestAnimationFrame(step);
 }
 addEventListener('scroll',()=>{
-  const m=$('#main'),last=m.lastElementChild;if(!m.style.minHeight||!last)return;
+  const m=$('#main'),last=m.lastElementChild;if(!m.style.minHeight||!last||shrink&&false)return;
   if(scrollY+innerHeight<last.getBoundingClientRect().bottom+scrollY+96-8)m.style.minHeight='';
 },{passive:true});
 function render(){
