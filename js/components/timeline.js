@@ -31,7 +31,7 @@ function tlChart(){
   }
   let row=0,caps='';
   groups.forEach(g=>{
-    if(g.cap){caps+=`<div class="gcap" style="top:calc(${row} * var(--lh))">${esc(g.cap)}</div>`;row++}
+    if(g.cap){caps+=`<div class="gcap" style="top:calc(${row} * var(--lh))"><span>${esc(g.cap)}</span></div>`;row++}
     const lanes=[];
     g.items.forEach(i=>{let k=lanes.findIndex(end=>end+1<i.a);if(k<0){k=lanes.length;lanes.push(0)}lanes[k]=i.b;i.r=row+k});
     row+=lanes.length;

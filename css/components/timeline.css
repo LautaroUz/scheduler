@@ -10,9 +10,10 @@
 .tlh .gcols>i{font-style:normal;white-space:nowrap}
 .tlh .gcols span{padding:.2rem .6rem;border-radius:var(--radius-pill)}
 .tlh .gcols span.cur{background:var(--accent);color:var(--accent-ink)}
-.tlb{position:relative;overflow:hidden;height:calc(var(--rows) * var(--lh) + 1rem);min-height:22rem}
+.tlb{position:relative;overflow:clip;height:calc(var(--rows) * var(--lh) + 1rem);min-height:22rem}
 .tlb u{position:absolute;transform:translateX(-50%);top:0;bottom:0;width:2px;background:var(--accent);opacity:.5;z-index:1}
-.gcap{position:absolute;left:.6rem;margin-top:.5rem;height:var(--lh);display:flex;align-items:center;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted)}
+.gcap{position:absolute;left:0;right:0;z-index:3;margin-top:.5rem;height:var(--lh);pointer-events:none;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted)}
+.gcap span{position:sticky;left:.6rem;display:inline-block;padding:0 .6rem;border-radius:var(--radius-pill);background:var(--surface);line-height:var(--lh);box-shadow:0 0 0 1px var(--border)}
 .tl-empty{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--text-muted)}
 
 /* Task line: thin line with a dot at each end */
