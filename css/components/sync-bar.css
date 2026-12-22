@@ -1,2 +1,0 @@
-footer{display:flex;gap:.6rem;margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--border);align-items:center;flex-wrap:wrap;color:var(--text-muted);font-size:.85rem}
-.banner{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.6rem .8rem;margin:.8rem 0;border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius-sm);background:var(--surface);font-size:.9rem}

@@ -1,4 +1,4 @@
-const CACHE = 'plan-v12';
+const CACHE = 'plan-v14';
 const FILES = [
   './',
   './index.html',
@@ -33,6 +33,7 @@ const FILES = [
   './js/components/nav.js',
   './js/components/task-row.js',
   './js/components/tasks.js',
+  './js/components/swipe.js',
   './js/components/timeline.js',
   './js/components/goals.js',
   './js/components/summary.js',

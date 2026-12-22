@@ -1,6 +1,6 @@
 {
-  "name": "Plan",
-  "short_name": "Plan",
+  "name": "Scheduler",
+  "short_name": "Scheduler",
   "description": "Personal task scheduler with deadlines, goals and summaries",
   "start_url": "./index.html",
   "scope": "./",

@@ -1,5 +1,5 @@
 /* Task card */
-.row{--prio:var(--accent);display:flex;align-items:flex-start;gap:.8rem;margin:.5rem 0;padding:.8rem .9rem .8rem 1.1rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:inset 4px 0 0 var(--prio)}
+.row{--prio:var(--accent);position:relative;display:flex;align-items:flex-start;gap:.8rem;margin:0;padding:.8rem .9rem .8rem 1.4rem;touch-action:pan-y;user-select:none;-webkit-user-select:none;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:inset 7px 0 0 var(--prio)}
 .row.p-high{--prio:var(--danger)}
 .row.p-low{--prio:var(--neutral)}
 .row.done{background:var(--surface-2);border-color:transparent;box-shadow:none}
@@ -10,7 +10,7 @@
 .row.done .ttl{text-decoration:line-through}
 
 /* Round checkbox */
-.row input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;display:grid;place-content:center;width:1.5rem;height:1.5rem;margin:.05rem 0 0;border:2px solid var(--text-muted);border-radius:50%;background:var(--surface);cursor:pointer}
+.row input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;display:grid;place-content:center;width:1.5rem;height:1.5rem;min-width:1.5rem;min-height:1.5rem;aspect-ratio:1;padding:0;margin:.05rem 0 0;border:2px solid var(--text-muted);border-radius:50%;background:var(--surface);cursor:pointer}
 .row input[type=checkbox]::after{content:"";width:.35rem;height:.7rem;border:solid var(--accent-ink);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg) scale(0)}
 .row input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
 .row input[type=checkbox]:checked::after{transform:translateY(-1px) rotate(45deg) scale(1)}
@@ -27,10 +27,33 @@
 .pv.blk{color:var(--danger);font-weight:600}
 
 /* Start button */
-.st{flex:none;display:grid;place-items:center;width:2.25rem;height:2.25rem;padding:0;border:0;border-radius:50%;background:var(--accent-soft);color:var(--on-accent-soft);font-size:.8rem}
+.st{flex:none;align-self:center;display:grid;place-items:center;width:2.25rem;height:2.25rem;padding:0;border:0;border-radius:50%;background:var(--accent-soft);color:var(--on-accent-soft);font-size:.8rem}
 .st:disabled{opacity:.4;cursor:not-allowed}
 
 /* Section headings in the task list */
 .sec{display:flex;align-items:center;gap:.5rem;margin:1.5rem 0 .2rem;font:600 .8rem var(--font-body);text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted)}
 .sec span{padding:0 .55rem;border-radius:var(--radius-pill);background:var(--surface-2);font-size:.75rem;letter-spacing:0}
 .sec-bad{color:var(--danger)}
+/* Task grid: two columns on wide screens */
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem;margin-top:.5rem}
+@media (min-width:900px){.tgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Swipe actions: drag right to delete, left to edit */
+.swipe{position:relative;overflow:hidden;border-radius:var(--radius)}
+.sw-act{position:absolute;top:0;bottom:0;width:5.5rem;display:none;align-items:center;justify-content:center}
+.sw-del{left:0;background:var(--danger);justify-content:flex-start;padding-left:1.1rem}
+.sw-edit{right:0;background:var(--accent);justify-content:flex-end;padding-right:1.1rem}
+.swipe.to-r .sw-del,.swipe.to-l .sw-edit{display:flex}
+.sw-act button{display:grid;place-items:center;width:2.6rem;height:2.6rem;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.2)}
+.sw-del button{color:var(--bg)}
+.sw-edit button{color:var(--accent-ink)}
+.sw-act svg{width:1.3rem;height:1.3rem;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.row.snap{transition:transform .2s ease}
+.swipe.drag .row{cursor:grabbing}
+
+/* Floating add button */
+.fab{position:fixed;right:1.5rem;bottom:1.5rem;z-index:6;display:flex;align-items:center;gap:.5rem;padding:.8rem 1.3rem .8rem 1.1rem;border-radius:var(--radius-pill);box-shadow:0 8px 24px rgba(30,15,60,.28);background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.fab svg{width:1.3rem;height:1.3rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.fab:hover{filter:brightness(1.08)}
+@media (max-width:760px){.fab{bottom:calc(4.8rem + env(safe-area-inset-bottom));right:1rem}}
+.swipe>.row{height:100%}

@@ -15,8 +15,8 @@ function paintMenu(){
   $('#menu').innerHTML=`
   <div class="mn-sec"><div class="mn-lbl">Theme</div><div class="seg">${Object.keys(THEME_LABEL).map(k=>`<button data-set="theme" data-v="${k}" class="${t===k?'on':''}" aria-pressed="${t===k}">${THEME_LABEL[k]}</button>`).join('')}</div></div>
   <div class="mn-sec"><div class="mn-lbl">Colour</div><div class="sw">${Object.entries(ACCENTS).map(([k,c])=>`<button data-set="accent" data-v="${k}" style="background:${c}" aria-label="${k}" title="${k}" aria-pressed="${a===k}"></button>`).join('')}</div></div>
-  <div class="mn-sec"><div class="mn-lbl">Google Drive</div><p class="mn-txt">${hasToken()?'Connected.':linked?'Signed in before. Press Sync to reconnect.':'Not connected.'}</p>${linked?'<button data-set="disconnect">Disconnect Google account</button><p class="mn-note">Signs this device out and revokes access while the session is active. To remove it completely, use the permissions page of your Google Account.</p>':''}</div>
-  <div class="mn-sec"><div class="mn-lbl">Data</div><button class="del" data-set="wipe">Delete all data…</button></div>`;
+  <div class="mn-sec"><div class="mn-lbl">Google Drive</div><p class="mn-txt">${hasToken()?'Connected.':linked?'Signed in before. Reconnect to keep syncing.':'Not connected. Sync your data across devices.'}</p>${hasToken()?'<button class="pri" data-set="sync">Sync now</button>':`<button class="pri" data-set="connect">${linked?'Reconnect':'Connect'} Google account</button>`}<p class="mn-note" id="syncmsg">${esc(syncMsg)}</p>${linked?'<button data-set="disconnect">Disconnect Google account</button><p class="mn-note">Signs this device out and revokes access while the session is active. To remove it completely, use the permissions page of your Google Account.</p>':''}</div>
+  <div class="mn-sec"><div class="mn-lbl">Data</div><button data-set="export">Export backup</button><button data-set="import">Import backup</button><button class="del" data-set="wipe">Delete all data…</button></div>`;
 }
 function disconnectGoogle(){
   if(token&&window.google&&google.accounts)google.accounts.oauth2.revoke(token,()=>{});
@@ -51,6 +51,10 @@ menu.onclick=e=>{
   const b=e.target.closest('[data-set]');if(!b)return;
   const k=b.dataset.set;
   if(k==='theme'||k==='accent'){setPref(k,b.dataset.v);applyAppearance();paintMenu()}
+  else if(k==='sync'){b.disabled=true;syncNow().finally(()=>{if(!menu.hidden)paintMenu()})}
+  else if(k==='export')download('plan-backup-'+today()+'.json',JSON.stringify(db,null,1),'application/json');
+  else if(k==='import'){openMenu(false);$('#imp').click()}
+  else if(k==='connect'){b.disabled=true;syncNow().finally(()=>{if(!menu.hidden)paintMenu()})}
   else if(k==='disconnect'){disconnectGoogle();paintMenu()}
   else if(k==='wipe'){openMenu(false);confirmWipe()}
 };

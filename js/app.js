@@ -2,7 +2,7 @@
 const views={tasks:vTasks,timeline:vTimeline,goals:vGoals,summary:vSummary};
 function render(){
   document.querySelectorAll('nav button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
-  $('#main').innerHTML=syncBanner()+views[view]()+syncFooter();
+  $('#main').innerHTML=syncBanner()+views[view]();
 }
 $('#main').onclick=e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
@@ -12,10 +12,9 @@ $('#main').onclick=e=>{
   else if(a==='newGoal')openGoal();
   else if(a==='editGoal')openGoal(id);
   else if(a==='toggle'){const t=db.tasks.find(t=>t.id===id),done=el.checked;if(done&&blockers(t).finish.length){render();return}t.status=done?'done':'open';t.doneAt=done?today():'';t.updatedAt=now();done?spawnNext(t):undoNext(t);save();render()}
+  else if(a==='delTask'){const t=db.tasks.find(t=>t.id===id);if(t){t.deleted=true;t.updatedAt=now();save();render()}}
   else if(a==='mode'){sum.mode=el.dataset.v;render()}
   else if(a==='prev'||a==='next'){const s=a==='next'?1:-1;if(sum.mode==='year')sum.y+=s;else{sum.m+=s;if(sum.m<0){sum.m=11;sum.y--}if(sum.m>11){sum.m=0;sum.y++}}render()}
-  else if(a==='export')download('plan-backup-'+today()+'.json',JSON.stringify(db,null,1),'application/json');
-  else if(a==='import')$('#imp').click();
   else if(a==='sync')syncNow();
   else if(a==='tl'){tlShift=el.dataset.d==='0'?0:tlShift+Number(el.dataset.d);render()}
   else if(a==='quick'){
@@ -33,7 +32,7 @@ $('#main').onchange=e=>{const k=e.target.dataset.f;if(k&&e.target.value){sum[k]=
 $('#imp').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const r=JSON.parse(await f.text());if(!Array.isArray(r.tasks)||!Array.isArray(r.goals))throw 0;db=mergeInto(db,r);save();render()}
-  catch(err){alert('That file is not a Plan backup.')}
+  catch(err){alert('That file is not a Scheduler backup.')}
 };
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
