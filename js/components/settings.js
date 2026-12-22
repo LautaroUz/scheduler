@@ -26,10 +26,8 @@ function disconnectGoogle(){
 }
 function confirmWipe(){
   const linked=wasSynced||hasToken();
-  $('#dlg').innerHTML=`<form method="dialog" id="f"><h2 class="dlg-title">Delete all data?</h2>
-  <p class="mn-txt">Every task, goal and note on this device will be permanently removed. This can’t be undone.</p>
-  ${linked?'<label class="chk"><input type="checkbox" id="wd"><span>Also delete the synced copy in Google Drive. Otherwise your next sync would bring everything back.</span></label>':''}
-  <div class="btns"><span></span><button type="button" id="cx">Cancel</button><button type="button" class="pri danger" id="ok">Delete everything</button></div></form>`;
+  $('#dlg').innerHTML=dlgForm('Delete all data?',`<p class="dtext">Every task, goal and note on this device will be permanently removed. This can’t be undone.</p>
+  ${linked?'<label class="chk"><input type="checkbox" id="wd"><span>Also delete the synced copy in Google Drive. Otherwise your next sync would bring everything back.</span></label>':''}<p class="hint bad" id="werr" hidden></p>`,'<span></span><button type="button" id="cx">Cancel</button><button type="button" class="pri danger" id="ok">Delete everything</button>');
   $('#dlg').showModal();
   $('#cx').onclick=()=>$('#dlg').close();
   $('#ok').onclick=async()=>{
@@ -37,7 +35,7 @@ function confirmWipe(){
     $('#ok').disabled=true;
     if(drv){
       try{const id=await findFile();if(id)await drive('drive/v3/files/'+id,{method:'DELETE'})}
-      catch(e){alert('Could not delete the Drive copy ('+e.message+'). Nothing was deleted.');$('#ok').disabled=false;return}
+      catch(e){$('#werr').textContent='Could not delete the Drive copy ('+e.message+'). Nothing was deleted.';$('#werr').hidden=false;$('#ok').disabled=false;return}
     }
     db.tasks=[];db.goals=[];db.notes=[];save(true);render();$('#dlg').close();
   };

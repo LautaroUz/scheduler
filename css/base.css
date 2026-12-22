@@ -18,3 +18,7 @@ main{max-width:1040px;margin:0 auto;padding:.5rem 1rem 6rem}
 .hint{margin:.4rem 0 .6rem;font-size:.85rem;color:var(--text-muted)}
 .hint.bad{color:var(--danger);font-weight:600}
 .panel{padding:.9rem 1rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
+
+html{scrollbar-gutter:stable}
+html:has(dialog[open]){overflow:hidden}
+dialog{overscroll-behavior:contain}

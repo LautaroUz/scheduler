@@ -173,14 +173,14 @@ function openTaskInfo(id){
   tip.hidden=true;
   const g=goalOf(x.goalId),done=x.status==='done',st=done?(x.doneAt<=x.deadline?'Done on time':'Done late'):x.deadline<today()?'Overdue':x.startedAt?'In progress':'Open';
   const dp=depTasks(x),bl=blockers(x),cf=conflicts(x),ns=notesOf(id);
-  $('#dlg').innerHTML=`<form method="dialog" id="f"><h2 class="dlg-title">${esc(x.title)}</h2>
+  $('#dlg').innerHTML=`<form method="dialog" id="f" class="split"><div class="dlg-body"><h2 class="dlg-title">${esc(x.title)}</h2>
   <div class="chips"><span class="chip">${st}</span><span class="chip">${pr(x)[0].toUpperCase()+pr(x).slice(1)} priority</span>${g?`<span class="chip chip-goal">${esc(g.title)}</span>`:''}${x.repeat?`<span class="chip">↻ ${x.repeat}</span>`:''}</div>
   <p class="mn-txt" style="margin-top:.8rem">${span(x)} · ${dur(x.start&&x.start<x.deadline?x.start:x.deadline,x.deadline)}${x.startedAt?`<br><span class="dl">Started ${fmtY(x.startedAt)}</span>`:''}${done?`<br><span class="dl">Done ${fmtY(x.doneAt)}</span>`:''}</p>
   ${!done&&bl.finish.length?`<p class="hint bad">Blocked by ${esc([...new Set(bl.finish)].join(', '))}</p>`:''}
   ${cf.length?`<p class="hint bad">⚠ Scheduled before ${esc(cf.map(t=>t.title).join(', '))} allows.</p>`:''}
   ${dp.length?`<h2 class="sec">Requirements</h2>${dp.map(d=>`<div class="nl"><span class="tag">${DEP[d.type]}</span> ${esc(d.task.title)} <span class="dl">${d.task.status==='done'?'done':'open'}</span></div>`).join('')}`:''}
   ${ns.length?`<h2 class="sec">Notes</h2>${ns.slice(0,3).map(noteLine).join('')}${ns.length>3?`<p class="dl">+ ${ns.length-3} more in the editor</p>`:''}`:''}
-  <div class="btns"><span></span><button type="button" id="cx">Close</button><button type="button" class="pri" id="ed">Edit task</button></div></form>`;
+  </div><div class="btns"><span></span><button type="button" id="cx">Close</button><button type="button" class="pri" id="ed">Edit task</button></div></form>`;
   $('#dlg').showModal();
   $('#cx').onclick=()=>$('#dlg').close();
   $('#ed').onclick=()=>{$('#dlg').close();openTask(id)};

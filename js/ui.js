@@ -28,8 +28,8 @@ const noteLine=n=>`<div class="nl"><span class="dl">${fmtY(n.date)}</span> <span
 let toastT=0;
 function toast(msg,undo){
   let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}
-  t.innerHTML=`<span>${esc(msg)}</span><button type="button">Undo</button>`;t.hidden=false;
-  t.querySelector('button').onclick=()=>{undo();t.hidden=true};
+  t.innerHTML=`<span>${esc(msg)}</span>${undo?'<button type="button">Undo</button>':''}`;t.hidden=false;
+  if(undo)t.querySelector('button').onclick=()=>{undo();t.hidden=true};
   clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},8000);
 }
 
@@ -56,3 +56,6 @@ function closeDlg(){
   d.addEventListener('cancel',e=>{e.preventDefault();closeDlg()});
   d.addEventListener('close',()=>{dlgDirty=null});
 })();
+
+/* Uniform small dialog: title and body scroll above a footer strip (same look as the task and goal dialogs) */
+const dlgForm=(title,body,foot)=>`<form method="dialog" id="f" class="split"><div class="dlg-body"><h2 class="dlg-title">${title}</h2>${body}</div><div class="btns">${foot}</div></form>`;

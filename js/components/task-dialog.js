@@ -81,14 +81,15 @@ function openTask(id,def){
     if(d.start&&d.start>d.deadline)d.start='';
     d.deps=deps;
     const bs=blockers({...x,...d}).start;
-    if(d.startedAt&&!x.startedAt&&bs.length){alert('Cannot mark as started yet. Waiting on: '+[...new Set(bs)].join(', ')+'.');d.startedAt=''}
+    let warn='';
+    if(d.startedAt&&!x.startedAt&&bs.length){warn='Not marked as started: waiting on '+[...new Set(bs)].join(', ')+'.';d.startedAt=''}
     if(id)Object.assign(x,d,{updatedAt:now()});else db.tasks.push({id:tid,status:'open',doneAt:'',...d,updatedAt:now()});
     const keep=new Set(ns.map(n=>n.id));
     db.notes.forEach(n=>{if(n.taskId===tid&&!n.deleted&&!keep.has(n.id)){n.deleted=true;n.updatedAt=now()}});
     ns.forEach((n,i)=>{const o=db.notes.find(z=>z.id===n.id);
       if(o){if(o.pos!==i){o.pos=i;o.updatedAt=now()}}
       else db.notes.push({id:n.id,taskId:tid,date:n.date,kind:n.kind,text:n.text,pos:i,updatedAt:now()})});
-    save();render()};
+    save();render();if(warn)toast(warn)};
   $('#cx').onclick=closeDlg;
   if(id)$('#del').onclick=()=>askDelete('task',[id],()=>openTask(id));
 }

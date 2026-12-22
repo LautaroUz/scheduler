@@ -39,12 +39,10 @@ function openAddToGoal(gid){
   const g=db.goals.find(x=>x.id===gid);if(!g)return;
   const c=live(db.tasks).filter(t=>t.goalId!==gid).sort((a,b)=>a.deadline.localeCompare(b.deadline));
   const dlg=$('#dlg');
-  dlg.innerHTML=`<form method="dialog" id="f"><h2 class="dlg-title">Add a task to “${esc(g.title)}”</h2>
-  <label>Existing task<select id="gc" ${c.length?'':'disabled'}>${c.length?c.map(t=>{const og=goalOf(t.goalId);return`<option value="${t.id}">${esc(t.title)} (${fmt(t.deadline)})${og?' · in '+esc(og.title):''}</option>`}).join(''):'<option>No other tasks</option>'}</select></label>
-  <button type="button" id="ga" class="soft" ${c.length?'':'disabled'}>Add to goal</button>
-  <p class="or">or</p>
-  <button type="button" id="gn" class="pri wide">Create a new task</button>
-  <div class="btns"><span></span><button type="button" id="cx">Close</button></div></form>`;
+  dlg.innerHTML=dlgForm(`Add a task to “${esc(g.title)}”`,`<button type="button" id="gn" class="pri wide">Create a new task</button>
+  <p class="or">or add one that already exists</p>
+  <label class="pick">Existing task<select id="gc" ${c.length?'':'disabled'}>${c.length?c.map(t=>{const og=goalOf(t.goalId);return`<option value="${t.id}">${esc(t.title)} (${fmt(t.deadline)})${og?' · in '+esc(og.title):''}</option>`}).join(''):'<option>No other tasks</option>'}</select></label>`,
+  `<button type="button" id="cx">Close</button><span></span><button type="button" class="pri" id="ga" ${c.length?'':'disabled'}>Add to goal</button>`);
   dlg.showModal();
   $('#cx').onclick=()=>dlg.close();
   $('#ga').onclick=()=>{

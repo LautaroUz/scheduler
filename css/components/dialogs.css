@@ -59,3 +59,8 @@ form.split .btns{position:static;flex:none;margin:0;padding:.9rem 1.4rem 1rem;bo
 .btns[hidden]{display:none}
 .or{margin:.8rem 0 .2rem;text-align:center;font-size:.85rem;color:var(--text-muted)}
 .wide{width:100%;margin-top:.4rem}
+
+.dtext{margin:.6rem 0 0;font-size:1rem;line-height:1.5;color:var(--text)}
+.pick{font-size:.9rem;color:var(--text)}
+.pick select{padding:.8rem 1rem;border:2px solid var(--accent);border-radius:var(--radius-sm);background:var(--surface);font-size:1rem;font-weight:500;color:var(--text)}
+.dlg-body .hint.bad{margin:.8rem 0 0}

@@ -73,9 +73,7 @@ function askDelete(kind,ids,back){
   if(!items.length)return;
   const dlg=$('#dlg');if(dlg.open)dlg.close();
   const one=items.length===1,what=one?'“'+items[0].title+'”':plural(items.length,kind);
-  dlg.innerHTML=`<form method="dialog" id="f"><h2 class="dlg-title">Delete ${esc(what)}?</h2>
-  <p class="mn-txt">${kind==='goal'?'The goal will be removed. Its tasks stay, but no longer belong to a goal.':'This removes '+(one?'the task':'these tasks')+' from your list.'} You can undo it right afterwards.</p>
-  <div class="btns"><span></span><button type="button" id="cx">Cancel</button><button type="button" class="pri danger" id="ok">Delete</button></div></form>`;
+  dlg.innerHTML=dlgForm(`Delete ${esc(what)}?`,`<p class="dtext">${kind==='goal'?'The goal will be removed. Its tasks stay, but no longer belong to a goal.':'This removes '+(one?'the task':'these tasks')+' from your list.'} You can undo it right afterwards.</p>`,'<span></span><button type="button" id="cx">Cancel</button><button type="button" class="pri danger" id="ok">Delete</button>');
   dlg.showModal();
   $('#cx').onclick=()=>{dlg.close();if(back)back()};
   $('#ok').onclick=()=>{
