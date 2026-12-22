@@ -26,22 +26,29 @@ function vSummary(){
       rows.push(meterRow(new Date(y,m,1).toLocaleDateString(undefined,{month:'short',year:'2-digit'}),k,l.length));
       if(++m>11){m=0;y++}
     }
-    months='<h2 class="sec">By month</h2><div class="panel">'+rows.join('')+'</div>';
+    months='<div class="panel">'+rows.join('')+'</div>';
   }
   const gm={};
   live(db.notes).filter(n=>inR(n.date)&&T.some(t=>t.id===n.taskId)).sort((p,q)=>q.date.localeCompare(p.date)).forEach(n=>(gm[n.taskId]=gm[n.taskId]||[]).push(n));
-  const notesHTML=Object.keys(gm).map(id=>`<div class="ng"><button class="ttl" data-act="editTask" data-id="${id}">${esc(T.find(t=>t.id===id).title)}</button>${gm[id].map(noteLine).join('')}</div>`).join('');
+  const notesHTML=Object.keys(gm).map(id=>{
+    const k='n:'+id,o=secOpen(k),ts=T.find(t=>t.id===id);
+    return`<div class="ng"><div class="ngh"><button type="button" class="ngb" data-act="toggleSec" data-sec="${k}" aria-expanded="${o}"><svg class="chev${o?' open':''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>${esc(ts.title)}<span class="cnt">${gm[id].length}</span></button><button type="button" class="soft sm" data-act="editTask" data-id="${id}">Edit</button></div>${o?gm[id].map(noteLine).join(''):''}</div>`;
+  }).join('');
   const y1=+a.slice(0,4),y2=+b.slice(0,4);
-  const goals=Array.from({length:Math.min(5,y2-y1+1)},(_,i)=>y1+i).map(yy=>`<h2 class="sec">Goals ${yy}</h2>${goalRows(yy)}`).join('');
-  return head('Summary','<span><button data-act="csv">Export CSV</button> <button data-act="print">Print</button></span>')+`<p class="pt">${fmtY(a)} – ${fmtY(b)}</p>`+
-   `<div class="nav2"><div class="seg">${[['month','Month'],['year','Year'],['custom','Custom']].map(s=>`<button data-act="mode" data-v="${s[0]}" class="${mode===s[0]?'on':''}" aria-pressed="${mode===s[0]}">${s[1]}</button>`).join('')}</div></div>${nav}
-    <div class="stats"><div><b>${doneIn.length}</b><span>completed</span></div><div><b>${due.length}</b><span>due</span></div><div><b>${c.missed}</b><span>missed</span></div><div><b>${rate}</b><span>completion</span></div></div>
+  const goals=Array.from({length:Math.min(5,y2-y1+1)},(_,i)=>y1+i).map(yy=>`<h3 class="gy">${yy}</h3>${goalRows(yy,true)}`).join('');
+  const sec=(key,label,count,body,cls)=>secHead('s:'+key,label,count,cls)+(secOpen('s:'+key)?body:'');
+  const list=l=>l.map(x=>row(x)).join('');
+  const fabs=`<div class="fabs"><button class="fab fab-alt" data-act="print" aria-label="Print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 18H5a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M7 14h10v6H7z"/></svg><span>Print</span></button><button class="fab" data-act="csv" aria-label="Export CSV"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/></svg><span>Export CSV</span></button></div>`;
+  return head('Summary')+fabs+`<p class="pt">${fmtY(a)} – ${fmtY(b)}</p>`+
+   `<div class="nav2"><div class="seg">${[['month','Month'],['year','Year'],['custom','Custom']].map(s=>`<button data-act="mode" data-v="${s[0]}" class="${mode===s[0]?'on':''}" aria-pressed="${mode===s[0]}">${s[1]}</button>`).join('')}</div></div>${nav}`+
+   sec('summary','Summary',null,`<div class="stats"><div><b>${doneIn.length}</b><span>completed</span></div><div><b>${due.length}</b><span>due</span></div><div><b>${c.missed}</b><span>missed</span></div><div><b>${rate}</b><span>completion</span></div></div>
     <div class="panel">${stack(c)}<div class="lg"><span><i class="c-ontime"></i>On time ${c.ontime}</span><span><i class="c-late"></i>Done late ${c.late}</span><span><i class="c-missed"></i>Missed ${c.missed}</span><span><i class="c-open"></i>Still open ${c.open}</span></div></div>
-    <p class="hint">“Completed” counts tasks finished inside the period. The other figures cover tasks whose due date falls inside it.</p>
-    ${months}<h2 class="sec">By priority</h2><div class="panel">${byP}</div>
-    ${doneIn.length?'<h2 class="sec">Completed<span>'+doneIn.length+'</span></h2>'+doneIn.map(x=>row(x)).join(''):''}
-    ${missed.length?'<h2 class="sec sec-bad">Missed<span>'+missed.length+'</span></h2>'+missed.map(x=>row(x)).join(''):''}
-    ${still.length?'<h2 class="sec">Still open<span>'+still.length+'</span></h2>'+still.map(x=>row(x)).join(''):''}
-    <h2 class="sec">Progress notes</h2>${notesHTML||'<p class="hint">No notes in this period.</p>'}
-    ${goals}`;
+    <p class="hint">“Completed” counts tasks finished inside the period. The other figures cover tasks whose due date falls inside it.</p>`)+
+   (months?sec('months','By month',null,months):'')+
+   sec('goals','Goals',null,goals||'<p class="hint">No goals for this period.</p>')+
+   sec('priority','By priority',null,`<div class="panel">${byP}</div>`)+
+   (doneIn.length?sec('done','Completed',doneIn.length,list(doneIn)):'')+
+   (missed.length?sec('missed','Missed',missed.length,list(missed),'sec-bad'):'')+
+   (still.length?sec('open','Still open',still.length,list(still)):'')+
+   sec('notes','Progress notes',Object.keys(gm).length||null,notesHTML||'<p class="hint">No notes in this period.</p>');
 }

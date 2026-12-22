@@ -10,3 +10,12 @@
 .lg{display:flex;flex-wrap:wrap;gap:.9rem;margin-top:.7rem;font-size:.82rem;color:var(--text-muted)}
 .lg i{display:inline-block;width:.7rem;height:.7rem;margin-right:.35rem;border-radius:50%;vertical-align:-1px}
 main input[type=date]{padding:.45rem .8rem;border:1px solid var(--border);border-radius:var(--radius-pill);background:var(--surface)}
+
+.gy{margin:.9rem 0 .1rem;font:600 .85rem var(--font-body);color:var(--text-muted)}
+.ngh{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.ngb{display:flex;align-items:center;gap:.45rem;min-width:0;padding:0;border:0;border-radius:var(--radius-sm);font-weight:600;text-align:left;overflow-wrap:anywhere}
+.ngb .chev{flex:none;width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;color:var(--text-muted);transition:transform .15s}
+.ngb .chev.open{transform:rotate(90deg)}
+.ngb .cnt{flex:none;padding:0 .55rem;border-radius:var(--radius-pill);background:var(--surface-2);font-size:.75rem;font-weight:400;color:var(--text-muted)}
+.sm{padding:.2rem .8rem;font-size:.85rem}
+@media (prefers-reduced-motion:reduce){.ngb .chev{transition:none}}

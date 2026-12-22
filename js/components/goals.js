@@ -13,11 +13,12 @@ function goalTasks(g){
   const done=ts.filter(t=>t.status==='done').sort((a,b)=>b.doneAt.localeCompare(a.doneAt));
   return`<div class="tgrid">${[...open,...done].map(x=>row(x,{hideGoal:1})).join('')}</div>`;
 }
-function goalRows(year){
+function goalRows(year,plain){
   const gs=live(db.goals).filter(g=>g.year===year);
   if(!gs.length)return'<p class="empty">No goals for '+year+'.</p>';
   return gs.map(g=>{
-    const p=goalProgress(g),o=goalOpen.has(g.id);
+    const p=goalProgress(g),o=goalOpen.has(g.id),cmp=p.n&&p.d===p.n;
+    if(plain)return`<div class="gwrap"><div class="goal plain${cmp?' complete':''}"><div class="top"><span class="ttl">${esc(g.title)}</span><span class="dl">${cmp?'✓ Done · ':''}${p.d}/${p.n} tasks · ${p.n?Math.round(p.d/p.n*100):0}%</span></div><div class="bar"><i class="c-goal" style="width:${p.n?p.d/p.n*100:0}%"></i></div></div></div>`;
     return`<div class="gwrap"><div class="swipe${sel.ids.has(g.id)?' sel':''}" data-id="${g.id}">${swipeActs(g.id,'Goal')}<div class="goal${o?' open':''}${p.n&&p.d===p.n?' complete':''}" data-act="toggleGoal" data-id="${g.id}"><div class="top"><button class="ttl" data-act="toggleGoal" data-id="${g.id}" aria-expanded="${o}"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>${esc(g.title)}</button><span class="dl">${p.n&&p.d===p.n?'✓ Done · ':''}${p.d}/${p.n} tasks · ${p.n?Math.round(p.d/p.n*100):0}%</span></div><div class="bar"><i class="c-goal" style="width:${p.n?p.d/p.n*100:0}%"></i></div></div></div>${o?`<div class="gtasks">${goalTasks(g)}</div>`:''}</div>`;
   }).join('');
 }

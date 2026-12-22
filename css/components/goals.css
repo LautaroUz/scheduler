@@ -14,3 +14,4 @@
 @media (prefers-reduced-motion:reduce){.goal .chev,.goal.snap{transition:none}}
 .goal.complete .dl{color:var(--success)}
 .goal.complete .c-goal{background:var(--success)}
+.goal.plain{cursor:default}.goal.plain:hover{border-color:var(--border)}

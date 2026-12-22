@@ -1,6 +1,20 @@
 /* Views, render loop, global click handlers and startup */
 const views={tasks:vTasks,timeline:vTimeline,goals:vGoals,summary:vSummary};
+/* Collapsing a section near the bottom shortens the page, and the browser then jumps up to fit.
+   holdScroll keeps the page as tall as it was and the scroll position fixed; the extra space is released
+   as soon as you scroll up far enough that it is no longer needed, or when another view is drawn. */
+let holdH=false;
+function holdScroll(fn){
+  const m=$('#main'),y=scrollY,h=document.documentElement.scrollHeight;
+  m.style.minHeight=Math.max(parseFloat(m.style.minHeight)||0,h-m.offsetTop)+'px';
+  holdH=true;fn();holdH=false;scrollTo(0,y);
+}
+addEventListener('scroll',()=>{
+  const m=$('#main'),last=m.lastElementChild;if(!m.style.minHeight||!last)return;
+  if(scrollY+innerHeight<last.getBoundingClientRect().bottom+scrollY+96-8)m.style.minHeight='';
+},{passive:true});
 function render(){
+  if(!holdH)$('#main').style.minHeight='';
   document.querySelectorAll('nav button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
   $('#main').innerHTML=syncBanner()+views[view]();
   if(view==='timeline')tlRestore();
@@ -16,8 +30,8 @@ $('#main').onclick=e=>{
   else if(a==='tlDeps'||a==='tlGroup'||a==='tlEdit'){const k={tlDeps:'tl.deps',tlGroup:'tl.group',tlEdit:'tl.edit'}[a];const on=pref(k,'0')!=='1';setPref(k,on?'1':'0');el.setAttribute('aria-checked',String(on));setTimeout(render,matchMedia('(prefers-reduced-motion:reduce)').matches?0:180)}
   else if(a==='newGoal')openGoal();
   else if(a==='editGoal')openGoal(id);
-  else if(a==='toggleSec'){const n=el.dataset.sec;secState[n]=!secOpen(n);repaintList()}
-  else if(a==='toggleGoal'){goalOpen.has(id)?goalOpen.delete(id):goalOpen.add(id);render()}
+  else if(a==='toggleSec')holdScroll(()=>{const n=el.dataset.sec;secState[n]=!secOpen(n);repaintList()});
+  else if(a==='toggleGoal')holdScroll(()=>{goalOpen.has(id)?goalOpen.delete(id):goalOpen.add(id);render()});
   else if(a==='delGoal')askDelete('goal',[id]);
   else if(a==='toggle'){const t=db.tasks.find(t=>t.id===id),done=el.checked;if(done&&blockers(t).finish.length){render();return}t.status=done?'done':'open';t.doneAt=done?today():'';t.updatedAt=now();done?spawnNext(t):undoNext(t);save();render()}
   else if(a==='delTask')askDelete('task',[id]);

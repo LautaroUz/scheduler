@@ -2,7 +2,7 @@
 .pt{display:none}
 @media print{
   :root,:root[data-theme]{color-scheme:light;--bg:#fff;--surface:#fff;--text:#000;--text-muted:#444;--border:#bbb}
-  .appbar,nav,footer,.nav2,.banner,.head button,.row input,.st{display:none}
+  .appbar,nav,footer,.fab,.fabs,.nav2,.banner,.head button,.row input,.st{display:none}
   .pt{display:block;color:var(--text-muted)}
   main{max-width:none}
 }
