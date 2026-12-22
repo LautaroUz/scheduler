@@ -1,7 +1,7 @@
 /* Page outline: edge button + side panel listing the sections of the current tab (like a doc's index); click to jump, follows the scroll */
 const OLI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11"/></svg>';
 const olEl=document.createElement('div');
-olEl.innerHTML=`<button type="button" id="olbtn" class="olbtn" aria-label="Page outline" data-hint="Page outline" aria-controls="outline" aria-expanded="false">${OLI}</button><aside id="outline" class="outline" aria-label="Page outline"><span class="brand olbrand" aria-hidden="true">Scheduler</span><h2>On this page</h2><div id="olist"></div></aside>`;
+olEl.innerHTML=`<button type="button" id="olbtn" class="olbtn" aria-label="Page outline" data-hint="Page outline (O)" aria-keyshortcuts="O" aria-controls="outline" aria-expanded="false">${OLI}</button><aside id="outline" class="outline" aria-label="Page outline"><span class="brand olbrand" aria-hidden="true">Scheduler</span><h2>On this page</h2><div class="olacts" id="olacts" hidden><button type="button" data-ol="1">Expand all</button><button type="button" data-ol="0">Collapse all</button></div><div id="olist"></div></aside>`;
 document.body.append(...olEl.children);
 function olItems(){
   const out=[];
@@ -20,6 +20,7 @@ function olBuild(){
   $('#olbtn').hidden=!items.length;$('#olbtn').setAttribute('aria-expanded',String(!!on));
   document.documentElement.style.setProperty('--abh',document.querySelector('.appbar').offsetHeight+'px');document.body.classList.toggle('ol-open',!!on);
   $('#outline').classList.toggle('open',!!on);$('#olbtn').classList.toggle('on',!!on);
+  $('#olacts').hidden=!(on&&items.some(i=>view==='goals'?i.lvl:i.el.querySelector('.sec-btn')));
   if(sig!==olSig){olSig=sig;$('#olist').innerHTML=items.map((i,k)=>`<button type="button" class="ol l${i.lvl}${i.shut?' shut':''}" data-i="${k}"><span>${esc(i.label)}</span>${i.count?`<em>${esc(i.count)}</em>`:''}</button>`).join('')}
   olSpy();
 }
@@ -44,3 +45,16 @@ $('#olist').onclick=e=>{
   it.el.classList.remove('olflash');void it.el.offsetWidth;it.el.classList.add('olflash');
 };
 olBuild();
+$('#olacts').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;const o=b.dataset.ol==='1';
+  holdScroll(()=>{
+    if(view==='goals'){live(db.goals).forEach(g=>o?goalOpen.add(g.id):goalOpen.delete(g.id));render()}
+    else{document.querySelectorAll('#main .sec-btn').forEach(x=>secState[x.dataset.sec]=o);repaintList()}
+  });
+};
+/* Press O (outside text fields and dialogs) to show or hide the outline */
+addEventListener('keydown',e=>{
+  if(e.key.toLowerCase()!=='o'||e.ctrlKey||e.metaKey||e.altKey||e.repeat||$('#dlg').open||$('#olbtn').hidden)return;
+  const t=e.target;if(t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;
+  e.preventDefault();$('#olbtn').click();
+});
