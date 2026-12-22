@@ -1,0 +1,29 @@
+/* Docked outline: a sidebar attached to the left edge that continues the header (it draws over the header's left end and carries the brand);
+   the page only shifts when there is not enough free space beside it */
+body{--olw:14rem}
+.olbtn{position:fixed;left:0;top:calc(var(--abh,3.6rem) + .6rem);z-index:8;width:1.9rem;height:2.4rem;display:grid;place-items:center;padding:0;border:1px solid var(--border);border-left:0;border-radius:0 var(--radius-sm) var(--radius-sm) 0;background:var(--surface);color:var(--text-muted);transition:left .2s ease,background .15s}
+.olbtn[hidden]{display:none}
+.olbtn:hover,.olbtn.on{background:var(--accent-soft);color:var(--on-accent-soft)}
+.olbtn svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+body.ol-open .olbtn{left:calc(var(--olw) - 2.1rem);top:calc((var(--abh,3.6rem) - 1.8rem)/2);width:1.8rem;height:1.8rem;border:0;border-radius:var(--radius-sm);background:none}
+.outline{position:fixed;left:0;top:0;bottom:0;z-index:7;width:var(--olw);overflow:auto;padding:calc(var(--abh,3.6rem) + .5rem) .5rem 1.5rem;background:var(--surface);border-right:1px solid var(--border);visibility:hidden;transform:translateX(-100%);transition:transform .2s ease,visibility .2s}
+.outline.open{visibility:visible;transform:none}
+.olbrand{position:absolute;left:1rem;top:0;height:var(--abh,3.6rem);display:flex;align-items:center}
+.outline h2{margin:.35rem .5rem .7rem;font:700 .72rem var(--font-body);text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted)}
+.ol{display:flex;justify-content:space-between;gap:.5rem;width:100%;border:0;border-left:3px solid transparent;border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:.35rem .6rem;text-align:left;font-size:.9rem;color:var(--text)}
+.ol span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ol em{font-style:normal;font-size:.75rem;color:var(--text-muted)}
+.ol:hover{background:var(--surface-2)}
+.ol:not(.l1){font-weight:600}
+.ol.l1{padding-left:1.4rem;font-size:.83rem;color:var(--text-muted)}
+.ol.shut:not(.l1){color:var(--text-muted)}
+.ol.cur{border-left-color:var(--accent);background:var(--accent-soft);color:var(--on-accent-soft);font-weight:600}
+main{margin-left:max(0px,calc((100% - 1040px)/2));margin-right:auto;transition:margin-left .2s ease}
+body.ol-open main{margin-left:max(calc(var(--olw) + .5rem),calc((100% - 1040px)/2))}
+@media (min-width:761px) and (max-width:920px){body.ol-open nav{left:calc(50% + var(--olw)/2 - .6rem)}body.ol-open nav button{padding:.45rem .6rem;gap:.35rem}}
+main h2.sec,main .gwrap{scroll-margin-top:4.6rem}
+@keyframes olflash{0%,60%{background:var(--accent-soft)}100%{background:transparent}}
+.olflash{animation:olflash 1.4s ease-out;border-radius:var(--radius-sm)}
+@media (max-width:760px){body{--olw:9.5rem}.outline{bottom:3.9rem}.ol{font-size:.82rem;padding:.35rem .4rem}.ol.l1{padding-left:1rem}}
+@media print{.olbtn,.outline{display:none}main,body.ol-open main{margin:0 auto}}
+@media (prefers-reduced-motion:reduce){.outline,.olbtn,main{transition:none}.olflash{animation:none}}

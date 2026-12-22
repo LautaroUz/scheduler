@@ -1,0 +1,46 @@
+/* Page outline: edge button + side panel listing the sections of the current tab (like a doc's index); click to jump, follows the scroll */
+const OLI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11"/></svg>';
+const olEl=document.createElement('div');
+olEl.innerHTML=`<button type="button" id="olbtn" class="olbtn" aria-label="Page outline" data-hint="Page outline" aria-controls="outline" aria-expanded="false">${OLI}</button><aside id="outline" class="outline" aria-label="Page outline"><span class="brand olbrand" aria-hidden="true">Scheduler</span><h2>On this page</h2><div id="olist"></div></aside>`;
+document.body.append(...olEl.children);
+function olItems(){
+  const out=[];
+  [...($('#tl')||$('#main')).children].forEach(c=>{
+    if(c.matches('h2.sec')){const sn=c.querySelector('.sn'),n=sn&&c.querySelector('.sec-btn>span');out.push({el:c,lvl:0,label:sn?sn.textContent:c.textContent,count:n?n.textContent:'',shut:!!c.querySelector('[aria-expanded=false]')})}
+    else if(view==='goals'&&c.classList.contains('gwrap')){const t=c.querySelector('.ttl');if(t)out.push({el:c,lvl:1,label:t.textContent})}
+  });
+  return out;
+}
+const olOn=()=>pref('outline','0')==='1';
+let olSig='',olRaf=0;
+function olBuild(){
+  olRaf=0;
+  const items=view==='timeline'?[]:olItems(),sig=view+JSON.stringify(items.map(i=>[i.label,i.count,i.shut,i.lvl]));
+  const on=olOn()&&items.length;
+  $('#olbtn').hidden=!items.length;$('#olbtn').setAttribute('aria-expanded',String(!!on));
+  document.documentElement.style.setProperty('--abh',document.querySelector('.appbar').offsetHeight+'px');document.body.classList.toggle('ol-open',!!on);
+  $('#outline').classList.toggle('open',!!on);$('#olbtn').classList.toggle('on',!!on);
+  if(sig!==olSig){olSig=sig;$('#olist').innerHTML=items.map((i,k)=>`<button type="button" class="ol l${i.lvl}${i.shut?' shut':''}" data-i="${k}"><span>${esc(i.label)}</span>${i.count?`<em>${esc(i.count)}</em>`:''}</button>`).join('')}
+  olSpy();
+}
+function olSpy(){
+  if(!olOn())return;
+  const items=view==='timeline'?[]:olItems();let a=-1;
+  items.forEach((i,k)=>{if(i.el.getBoundingClientRect().top<=130)a=k});
+  if(a<0&&items.length)a=0;
+  if(items.length&&scrollY>0&&innerHeight+scrollY>=docH()-4)a=items.length-1;
+  document.querySelectorAll('#olist .ol').forEach((b,k)=>b.classList.toggle('cur',k===a));
+}
+const olQueue=()=>{if(!olRaf)olRaf=requestAnimationFrame(olBuild)};
+new MutationObserver(olQueue).observe($('#main'),{childList:true,subtree:true});
+addEventListener('scroll',()=>{if(olOn())requestAnimationFrame(olSpy)},{passive:true});
+$('#olbtn').onclick=()=>{setPref('outline',olOn()?'0':'1');olBuild()};
+$('#olist').onclick=e=>{
+  const b=e.target.closest('.ol');if(!b)return;
+  const k=+b.dataset.i;let it=olItems()[k];if(!it)return;
+  const tg=it.el.querySelector('.sec-btn[aria-expanded=false]');
+  if(tg){tg.click();it=olItems()[k]||it}
+  it.el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
+  it.el.classList.remove('olflash');void it.el.offsetWidth;it.el.classList.add('olflash');
+};
+olBuild();
