@@ -1,7 +1,7 @@
 /* Goal dialog */
 function openGoal(id){
   const x=id?db.goals.find(g=>g.id===id):{title:'',year:new Date().getFullYear()};
-  $('#dlg').innerHTML=`<form method="dialog" id="f"><h2 style="margin:0">${id?'Edit goal':'New goal'}</h2>
+  $('#dlg').innerHTML=`<form method="dialog" id="f"><h2 class="dlg-title">${id?'Edit goal':'New goal'}</h2>
   <label>Goal<input name="title" required value="${esc(x.title)}"></label>
   <label>Year<input type="number" name="year" min="2000" max="2100" required value="${x.year}"></label>
   <div class="btns">${id?'<button type="button" class="del" id="del">Delete</button>':''}<span></span><button type="button" id="cx">Cancel</button><button class="pri">Save goal</button></div></form>`;

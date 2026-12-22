@@ -14,19 +14,19 @@ function openTask(id){
     $('#dc').innerHTML=c.map(t=>`<option value="${t.id}">${esc(t.title)} (${fmt(t.deadline)})</option>`).join('');
     $('#da').disabled=!c.length;
   };
-  $('#dlg').innerHTML=`<form method="dialog" id="f"><h2 style="margin:0">${id?'Edit task':'New task'}</h2>
+  $('#dlg').innerHTML=`<form method="dialog" id="f"><h2 class="dlg-title">${id?'Edit task':'New task'}</h2>
   <label>Title<input name="title" required value="${esc(x.title)}"></label>
   <div class="two"><label>Starts (optional, for a period)<input type="date" name="start" value="${x.start||''}"></label><label>Due date<input type="date" name="deadline" required value="${x.deadline}"></label></div>
   <div class="two"><label>Priority<select name="priority">${['high','normal','low'].map(p=>`<option value="${p}" ${pr(x)===p?'selected':''}>${p[0].toUpperCase()+p.slice(1)}</option>`).join('')}</select></label>
   <label>Goal<select name="goalId"><option value="">None</option>${goals.map(g=>`<option value="${g.id}" ${g.id===x.goalId?'selected':''}>${esc(g.title)} (${g.year})</option>`).join('')}</select></label></div>
   <label>Repeats<select name="repeat">${[['','Never'],['daily','Daily'],['weekly','Weekly'],['monthly','Monthly'],['yearly','Yearly']].map(r=>`<option value="${r[0]}" ${(x.repeat||'')===r[0]?'selected':''}>${r[1]}</option>`).join('')}</select></label>
     <label>Started on (optional)<input type="date" name="startedAt" value="${x.startedAt||''}"></label>
-  ${id?`<h2>Notes</h2><div id="nl">${notesList(id)}</div>
+  ${id?`<h2 class="sec">Notes</h2><div id="nl">${notesList(id)}</div>
   <div class="two"><label>Date<input type="date" id="nd" value="${today()}"></label><label>Type<select id="nk"><option value="progress">Progress</option><option value="needs">Needed to continue</option></select></label></div>
-  <label>New note<textarea id="nt" rows="3"></textarea></label><button type="button" id="na" style="margin-top:.5rem">Add note</button>`:'<p class="dl">You can add notes once the task is saved.</p>'}
-    <h2>Requirements</h2><p class="dl">This task depends on:</p><div id="dp"></div>
+  <label>New note<textarea id="nt" rows="3"></textarea></label><button type="button" id="na" class="soft">Add note</button>`:'<p class="dl">You can add notes once the task is saved.</p>'}
+    <h2 class="sec">Requirements</h2><p class="dl">This task depends on:</p><div id="dp"></div>
   <div class="two"><label>Task<select id="dc"></select></label><label>Type<select id="dt">${Object.entries(DEP).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label></div>
-  <button type="button" id="da" style="margin-top:.5rem">Add requirement</button>
+  <button type="button" id="da" class="soft">Add requirement</button>
   <div class="btns">${id?'<button type="button" class="del" id="del">Delete</button>':''}<span></span><button type="button" id="cx">Cancel</button><button class="pri">Save task</button></div></form>`;
   $('#dlg').showModal();
     paintDeps();
