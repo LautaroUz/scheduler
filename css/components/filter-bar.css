@@ -1,3 +1,5 @@
-.fb{display:flex;gap:.5rem;flex-wrap:wrap;margin:.8rem 0}
-.fb input{flex:1;min-width:10rem}
-.fb input,.fb select{padding:.45rem;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface)}
+/* Search and filters above the task list */
+.fb{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0 .4rem}
+.fb input,.fb select{padding:.55rem 1rem;border:1px solid var(--border);border-radius:var(--radius-pill);background-color:var(--surface)}
+.fb input{flex:1;min-width:12rem;padding-left:2.4rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8196' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:.85rem center;background-size:1.1rem}
+.fb select.on{background-color:var(--accent-soft);border-color:transparent;color:var(--on-accent-soft);font-weight:600}

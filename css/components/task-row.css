@@ -1,12 +1,36 @@
-.row{display:flex;align-items:center;gap:.7rem;padding:.55rem .2rem;border-bottom:1px solid var(--border)}
-.row input[type=checkbox]{width:1.2rem;height:1.2rem;accent-color:var(--accent);flex:none}
-.ttl{flex:1;text-align:left;border:0;padding:0;min-width:0;overflow-wrap:anywhere}
-.row.done .ttl{color:var(--text-muted);text-decoration:line-through}
+/* Task card */
+.row{--prio:var(--accent);display:flex;align-items:flex-start;gap:.8rem;margin:.5rem 0;padding:.8rem .9rem .8rem 1.1rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:inset 4px 0 0 var(--prio)}
+.row.p-high{--prio:var(--danger)}
+.row.p-low{--prio:var(--neutral)}
+.row.done{background:var(--surface-2);border-color:transparent;box-shadow:none}
 .mid{flex:1;min-width:0}
-.pv{font-size:.82rem;color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pd{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;margin-right:.45rem;background:var(--accent)}
-.pd.p-high{background:var(--danger)}.pd.p-low{background:var(--neutral)}
-.st{padding:0 .45rem;font-size:.8rem;color:var(--accent)}
-.st:disabled{opacity:.4;cursor:not-allowed}
-.pv.blk{color:var(--danger)}
+.ttl{display:block;width:100%;text-align:left;border:0;padding:0;min-width:0;overflow-wrap:anywhere;font-weight:600;border-radius:var(--radius-sm)}
+.ttl:hover{color:var(--accent)}
+.row.done .ttl,.row.locked .ttl{color:var(--text-muted)}
+.row.done .ttl{text-decoration:line-through}
+
+/* Round checkbox */
+.row input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;display:grid;place-content:center;width:1.5rem;height:1.5rem;margin:.05rem 0 0;border:2px solid var(--text-muted);border-radius:50%;background:var(--surface);cursor:pointer}
+.row input[type=checkbox]::after{content:"";width:.35rem;height:.7rem;border:solid var(--accent-ink);border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg) scale(0)}
+.row input[type=checkbox]:checked{background:var(--accent);border-color:var(--accent)}
+.row input[type=checkbox]:checked::after{transform:translateY(-1px) rotate(45deg) scale(1)}
 .row input:disabled{opacity:.4;cursor:not-allowed}
+@media (prefers-reduced-motion:no-preference){.row input[type=checkbox]::after{transition:transform .12s}}
+
+/* Info chips under the title */
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.4rem}
+.chip{font-size:.78rem;padding:.1rem .65rem;border-radius:var(--radius-pill);background:var(--surface-2);color:var(--text-muted);white-space:nowrap;max-width:12rem;overflow:hidden;text-overflow:ellipsis}
+.chip-bad{background:color-mix(in srgb,var(--danger) 10%,var(--surface));color:var(--danger);font-weight:600}
+.chip-goal{background:var(--accent-soft);color:var(--on-accent-soft)}
+.chip-go{background:color-mix(in srgb,var(--success) 22%,var(--surface));color:var(--text)}
+.pv{font-size:.85rem;color:var(--text-muted);margin-top:.35rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv.blk{color:var(--danger);font-weight:600}
+
+/* Start button */
+.st{flex:none;display:grid;place-items:center;width:2.25rem;height:2.25rem;padding:0;border:0;border-radius:50%;background:var(--accent-soft);color:var(--on-accent-soft);font-size:.8rem}
+.st:disabled{opacity:.4;cursor:not-allowed}
+
+/* Section headings in the task list */
+.sec{display:flex;align-items:center;gap:.5rem;margin:1.5rem 0 .2rem;font:600 .8rem var(--font-body);text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted)}
+.sec span{padding:0 .55rem;border-radius:var(--radius-pill);background:var(--surface-2);font-size:.75rem;letter-spacing:0}
+.sec-bad{color:var(--danger)}
