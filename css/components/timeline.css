@@ -13,7 +13,8 @@
 .bar{min-width:.6rem}
 .dot{width:1rem;margin-left:-.5rem;border-radius:50%}
 .b-high{background:var(--danger)}
-.b-low{background:var(--neutral)}
+.b-normal{background:var(--prio-normal)}
+.b-low{background:var(--prio-low)}
 .b-done{background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--border)}
 .b-late{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--danger)}
 .deps{position:absolute;left:var(--lw);right:0;top:var(--hh);bottom:0;z-index:1;pointer-events:none}

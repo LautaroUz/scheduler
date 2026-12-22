@@ -1,4 +1,4 @@
-const CACHE = 'plan-v14';
+const CACHE = 'plan-v17';
 const FILES = [
   './',
   './index.html',

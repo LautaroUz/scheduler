@@ -1,5 +1,20 @@
 /* Search and filters above the task list */
-.fb{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0 .4rem}
-.fb input,.fb select{padding:.55rem 1rem;border:1px solid var(--border);border-radius:var(--radius-pill);background-color:var(--surface)}
+.fb{position:relative;display:flex;align-items:center;gap:.5rem;margin:.8rem 0 .4rem}
+.fb input{padding:.55rem 1rem;border:1px solid var(--border);border-radius:var(--radius-pill);background-color:var(--surface)}
 .fb input{flex:1;min-width:12rem;padding-left:2.4rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8196' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:.85rem center;background-size:1.1rem}
-.fb select.on{background-color:var(--accent-soft);border-color:transparent;color:var(--on-accent-soft);font-weight:600}
+.fbtn{position:relative;display:grid;place-items:center;flex:none;width:2.75rem;height:2.75rem;padding:0;border-radius:50%;background:var(--surface);color:var(--text-muted)}
+.fbtn:hover{background:var(--surface-2)}
+.fbtn svg{width:1.3rem;height:1.3rem;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fbtn.on{background:var(--accent-soft);border-color:transparent;color:var(--on-accent-soft)}
+.fbtn[aria-expanded="true"]{border-color:var(--accent)}
+.fbtn b{position:absolute;top:-.3rem;right:-.3rem;min-width:1.15rem;height:1.15rem;padding:0 .25rem;border-radius:var(--radius-pill);background:var(--accent);color:var(--accent-ink);font-size:.7rem;line-height:1.15rem;text-align:center}
+.fmenu{position:absolute;right:0;top:calc(100% + .4rem);z-index:7;width:22rem;max-width:calc(100vw - 2rem);max-height:70vh;overflow:auto;padding:1rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 12px 32px rgba(30,15,60,.2)}
+.fmenu[hidden]{display:none}
+.fsec+.fsec{margin-top:.9rem}
+.flbl{margin-bottom:.45rem;font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted)}
+.fchips{display:flex;flex-wrap:wrap;gap:.4rem}
+.fchips button{padding:.25rem .8rem;font-size:.88rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fchips button[aria-pressed="true"]{background:var(--accent-soft);border-color:transparent;color:var(--on-accent-soft);font-weight:600}
+.fchips button[aria-pressed="true"]::before{content:"✓ "}
+.fclr{display:block;margin:1rem 0 0 auto;border:0;padding:.25rem .5rem;color:var(--danger);font-size:.88rem}
+.fclr:disabled{opacity:.4;cursor:default}
