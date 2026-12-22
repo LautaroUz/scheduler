@@ -12,19 +12,30 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 1. Add a `<script>` (or `<link>` for CSS) tag to `index.html` in the right order.
 2. Add the file to the `FILES` list in `sw.js` and bump the `CACHE` version (`plan-vN`). The service worker serves from the cache first, so an old version keeps running until the cache name changes. Bump it whenever shipped files change.
 
-`js/components/theme-toggle.js` is not loaded anywhere. The settings menu (`components/settings.js`) has replaced it.
+`js/components/theme-toggle.js` is not loaded anywhere (if it still exists): the settings menu (`components/settings.js`) replaced it.
 
-**Render loop.** State is held in mutable globals. `render()` in `app.js` rebuilds `#main` from a string: `syncBanner() + views[view]()`. Each view (`vTasks`, `vTimeline`, `vGoals`, `vSummary`) returns an HTML template string. Escape user text with `esc()`. The app handles events by delegation:
+**Render loop.** State is held in mutable globals. `render()` in `app.js` rebuilds `#main` from a string: `syncBanner() + views[view]()`, then calls `tlRestore()` (Timeline) and `selUpdate()` (selection bar). Each view (`vTasks`, `vTimeline`, `vGoals`, `vSummary`) returns an HTML template string. Escape user text with `esc()`. The app handles events by delegation:
 - clicks on `#main` go through `data-act` / `data-id` attributes in the big handler in `app.js`;
-- each view can add its own `input`/`change` listeners on `#main` (see `tasks.js`);
-- dialogs share one `<dialog id="dlg">`, whose innerHTML is replaced and given handlers directly (`openTask`, `openGoal`, `confirmWipe`).
+- each view can add its own `input`/`change`/pointer listeners (see `tasks.js`, `swipe.js`, `select.js`, `timeline.js`);
+- dialogs share one `<dialog id="dlg">`, whose innerHTML is replaced and given handlers directly (`openTask`, `openGoal`, `openAddToGoal`, `openTaskInfo`, `askDelete`, `confirmWipe`).
 
-After a change to data, the usual pattern is: mutate `db`, set `updatedAt: now()`, call `save()`, then `render()`.
+After a change to data, the usual pattern is: mutate `db`, set `updatedAt: now()`, call `save()`, then `render()`. Destructive actions go through `askDelete` (confirm, then an undo toast via `toast(msg, undo)` in `ui.js`). Never use `alert()`: use `toast()`.
 
-**Data model and persistence** (`data/store.js`). `db = {tasks, goals, notes}` is stored as JSON under the localStorage key `plan.v1`. Preferences use other `plan.*` keys (`plan.theme`, `plan.accent`, `plan.sync`). Rules:
+**Cross-cutting UI pieces** (read these before touching a view):
+- **Collapsible sections.** `secState`, `secOpen(n)` and `secHead(key,label,count,cls)` in `tasks.js` drive the Tasks groups and every Summary section (keys `s:*`). Everything except `s:summary` starts collapsed, and "Recently done" opens only while a filter or search is active. Toggling goes through `holdScroll(fn)` in `app.js`, which keeps the page height and then animates the shrink so the page doesn't jump.
+- **Filters** (`tasks.js`): the `filt` state (Sets plus `due`/`from`/`to`/`rep`/`nts`/`hasReq`/`reqBy`), `passes()`, `fCount()`, `filterMenu()`. Presets live in the `presets` pref (per device, not synced). Tasks and Timeline share the same filters.
+- **Swipe** (`swipe.js`): task and goal cards sit inside a `.swipe` wrapper; drag right = delete, drag left = edit (`swipeActs(id,'Task'|'Goal')`).
+- **Multi-select** (`select.js`): hold a card for 1 s. State is `sel={kind,ids}`, with a bottom bar `#selbar` for bulk Start / Mark done / Mark open / Delete.
+- **Dialogs** (`ui.js`): `closeDlg()` plus a `dlgDirty` guard (Esc, click-outside and Cancel ask "Discard your changes?" when something changed). `dlgForm(title,body,foot)` builds the standard layout: a scrolling `.dlg-body` with a fixed `.btns` footer. The task dialog's Notes and Requirements boxes use `dsecHead`/`wireBox`/`sortable` (drag-reorder through document-level pointer listeners), and their edits are only written on Save.
+- **Page outline** (`outline.js`): an edge button plus a side card listing the current tab's sections (Tasks groups, Goals years and goals, Summary sections; none on Timeline). It is built by scanning `#main` after every render through a `MutationObserver`, so views get an entry just by rendering an `h2.sec` (or a `.gwrap` card on Goals). It also has Expand/Collapse all and the `O` shortcut, and `main` only shifts when there is not enough free space beside the panel.
+- **Hover hints**: any element with `data-hint` shows a label after 1 s (`ui.js`).
+- **Timeline** (`timeline.js`): renders three windows side by side in a horizontally scrolling box and re-centres near the ends. Modes are days/weeks/quarter/months. Optional switches (prefs `tl.deps`, `tl.group`, `tl.edit`) show dependency arrows, group by goal, and let you drag bars to reschedule (with an undo toast).
+
+**Data model and persistence** (`data/store.js`). `db = {tasks, goals, notes}` is stored as JSON under the localStorage key `plan.v1`. Preferences use other `plan.*` keys through `pref(k,default)` / `setPref(k,v)` in `settings.js` (`plan.theme`, `plan.accent`, `plan.sync`, `plan.tl.mode`, `plan.outline`, `plan.presets`, …). Rules:
 - Dates are plain `YYYY-MM-DD` strings that compare as strings. Use the helpers in `data/dates.js` (`today`, `addDays`, `dnum`, `fmt`); never use `Date` objects for stored values.
 - Records are never removed. Deletion sets `deleted: true`, and queries filter through `live()`. This is required for sync.
 - Each record must get a fresh `updatedAt` ISO timestamp whenever it changes.
+- Notes may carry a `pos` for manual order (`notesOf` sorts by `pos` when both have it, else newest first). Goals may carry a `done` flag: `goalDone(g)` is true when the flag is set or all its tasks are done.
 
 **Sync** (`data/sync.js`, `data/merge.js`). The app syncs through Google Drive's `appDataFolder` (one `plan-data.json` file), using a GIS token client loaded from `accounts.google.com/gsi/client`. `mergeInto` does last-write-wins per record id by comparing `updatedAt`. Importing a JSON backup uses the same merge. `save()` schedules a debounced sync 3 seconds later when a token is held; `save(true)` saves without scheduling one.
 
@@ -32,6 +43,8 @@ After a change to data, the usual pattern is: mutate `db`, set `updatedAt: now()
 - `data/dependencies.js`: task `deps` are `[{id, type}]`, with types `fs`/`ss`/`ff`/`sf`. `blockers()` stops a task from being started or completed. `reaches()` stops cycles. `conflicts()` flags date clashes, which the timeline shows.
 - `data/recurrence.js`: completing a repeating task creates the next one (`spawnNext`, linked through `nextId`). Un-completing it soft-deletes that next task again (`undoNext`).
 
-**Styling.** `css/tokens.css` is the only place where colours, fonts and radii are defined, as CSS custom properties. Light is the default theme. Dark follows `prefers-color-scheme` unless `data-theme` on `<html>` overrides it. `css/accents.css` overrides the accent variables per `data-accent`, and each accent needs three rules (light, auto-dark, forced-dark). `js/theme-init.js` runs in `<head>` before first paint so the theme doesn't flash. Each component's CSS lives in `css/components/`.
+**Styling.** `css/tokens.css` is the only place where colours, fonts and radii are defined, as CSS custom properties. Light is the default theme. Dark follows `prefers-color-scheme` unless `data-theme` on `<html>` overrides it. `css/accents.css` overrides the accent variables per `data-accent`, and each accent needs three rules (light, auto-dark, forced-dark). `js/theme-init.js` runs in `<head>` before first paint so the theme doesn't flash. Each component's CSS lives in `css/components/`. Priority colours are `--prio-normal` / `--prio-low` with `--danger` for high.
 
 **Code style.** The JS is dense and minified by hand: short names, few spaces, long single-line functions, and a one-line `/* … */` header comment in each file. Match the style of the file you are editing.
+
+**Testing.** There are no automated tests. To check a change, drive headless Chrome over CDP against the served folder. Load `sample-data.json` (git-ignored, local only) into `localStorage['plan.v1']`. Kill stale Chrome and server processes first, since a leftover one serves old files. Use real mouse events for long-press and drag flows, because a programmatic `.click()` skips pointerdown.
