@@ -21,8 +21,17 @@ function sortable(list,done){
     document.addEventListener('pointermove',move);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
   });
 }
-function openTask(id){
-  const x=id?db.tasks.find(t=>t.id===id):{title:'',start:'',deadline:today(),goalId:'',priority:'normal'};
+/* Heading with a + button that expands the add box (#b<k>) below it, shared by the task and goal dialogs */
+const dsecHead=(k,title,btn)=>`<section class="dsec"><div class="dsh"><h2 class="sec">${title}<span id="c${k}"></span></h2><button type="button" class="addbtn" id="p${k}" aria-expanded="false" aria-controls="b${k}" aria-label="${btn}" data-hint="${btn}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
+function wireBox(k){
+  $('#p'+k).onclick=()=>{
+    const b=$('#b'+k),open=!b.classList.contains('open');
+    b.classList.toggle('open',open);b.inert=!open;$('#p'+k).setAttribute('aria-expanded',String(open));
+    if(open)setTimeout(()=>b.querySelector('textarea,select')?.focus(),200);
+  };
+}
+function openTask(id,def){
+  const x=id?db.tasks.find(t=>t.id===id):{title:'',start:'',deadline:today(),goalId:(def&&def.goalId)||'',priority:'normal'};
   const tid=id||uid(),goals=live(db.goals);
   let deps=(x.deps||[]).map(d=>({...d}));
   let ns=id?notesOf(id).map(n=>({...n})):[];
@@ -39,7 +48,7 @@ function openTask(id){
     $('#dc').innerHTML=c.map(t=>`<option value="${t.id}">${esc(t.title)} (${fmt(t.deadline)})</option>`).join('');
     $('#da').disabled=!c.length;
   };
-  const box=(k,title,btn)=>`<section class="dsec"><div class="dsh"><h2 class="sec">${title}<span id="c${k}"></span></h2><button type="button" class="addbtn" id="p${k}" aria-expanded="false" aria-controls="b${k}" aria-label="${btn}" data-hint="${btn}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
+  const box=dsecHead;
   $('#dlg').innerHTML=`<form method="dialog" id="f" class="split"><div class="dlg-body"><h2 class="dlg-title">${id?'Edit task':'New task'}</h2><p class="reqnote">${REQ} Required</p>
   <label>Title ${REQ}<input name="title" required value="${esc(x.title)}"></label>
   <div class="two"><label>Starts (optional, for a period)<input type="date" name="start" value="${x.start||''}"></label><label>Due date ${REQ}<input type="date" name="deadline" required value="${x.deadline}"></label></div>
@@ -55,13 +64,7 @@ function openTask(id){
   $('#dlg').showModal();
   paintNotes();paintDeps();
   /* expandable add boxes */
-  for(const k of['n','r']){
-    $('#p'+k).onclick=()=>{
-      const b=$('#b'+k),open=!b.classList.contains('open');
-      b.classList.toggle('open',open);b.inert=!open;$('#p'+k).setAttribute('aria-expanded',String(open));
-      if(open)setTimeout(()=>b.querySelector('textarea,select')?.focus(),200);
-    };
-  }
+  wireBox('n');wireBox('r');
   $('#na').onclick=()=>{const t=$('#nt').value.trim();if(!t){$('#nt').focus();return}
     ns.unshift({id:uid(),taskId:tid,date:$('#nd').value||today(),kind:$('#nk').value,text:t});$('#nt').value='';paintNotes()};
   $('#nl').onclick=e=>{const b=e.target.closest('[data-nd]');if(!b)return;ns=ns.filter(n=>n.id!==b.dataset.nd);paintNotes()};

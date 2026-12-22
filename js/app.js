@@ -42,6 +42,7 @@ $('#main').onclick=e=>{
   else if(a==='tlDeps'||a==='tlGroup'||a==='tlEdit'){const k={tlDeps:'tl.deps',tlGroup:'tl.group',tlEdit:'tl.edit'}[a];const on=pref(k,'0')!=='1';setPref(k,on?'1':'0');el.setAttribute('aria-checked',String(on));setTimeout(render,matchMedia('(prefers-reduced-motion:reduce)').matches?0:180)}
   else if(a==='newGoal')openGoal();
   else if(a==='editGoal')openGoal(id);
+  else if(a==='addToGoal')openAddToGoal(id);
   else if(a==='toggleSec')holdScroll(()=>{const n=el.dataset.sec;secState[n]=!secOpen(n);repaintList()});
   else if(a==='toggleGoal')holdScroll(()=>{goalOpen.has(id)?goalOpen.delete(id):goalOpen.add(id);render()});
   else if(a==='delGoal')askDelete('goal',[id]);

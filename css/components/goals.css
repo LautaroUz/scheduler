@@ -15,3 +15,14 @@
 .goal.complete .dl{color:var(--success)}
 .goal.complete .c-goal{background:var(--success)}
 .goal.plain{cursor:default}.goal.plain:hover{border-color:var(--border)}
+
+.sec-year{margin-top:1.8rem;font-size:1.1rem;font-weight:700;color:var(--text);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.3em}
+.goal .top .dl{margin-left:auto}
+.goal .top{justify-content:flex-start}
+.gedit{flex:none;display:grid;place-items:center;width:1.9rem;height:1.9rem;margin:-.3rem -.3rem -.3rem -.4rem;padding:0;border:0;border-radius:50%;color:var(--text-muted)}
+.gedit:hover{background:var(--accent-soft);color:var(--on-accent-soft)}
+.gedit svg{width:1.05rem;height:1.05rem;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.addrow{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:3.4rem;padding:.8rem;border:2px dashed var(--border);border-radius:var(--radius);background:none;color:var(--text-muted);font-weight:600}
+.addrow:hover{border-color:var(--accent);color:var(--accent)}
+.addrow svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.selecting .addrow{display:none}
