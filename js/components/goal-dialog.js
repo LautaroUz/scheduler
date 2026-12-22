@@ -10,5 +10,5 @@ function openGoal(id){
     if(id)Object.assign(x,d,{updatedAt:now()});else db.goals.push({id:uid(),...d,updatedAt:now()});
     save();render()};
   $('#cx').onclick=()=>$('#dlg').close();
-  if(id)$('#del').onclick=()=>{x.deleted=true;x.updatedAt=now();save();render();$('#dlg').close()};
+  if(id)$('#del').onclick=()=>askDelete('goal',[id],()=>openGoal(id));
 }

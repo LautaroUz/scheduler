@@ -1,12 +1,12 @@
 /* Swipe a task card: right reveals delete, left reveals edit (mouse and touch) */
 (()=>{
   const W=88;let cur=null,open=null,moved=false,blockClick=false;
-  const rowOf=w=>w.querySelector('.row');
+  const rowOf=w=>w.querySelector('.row,.goal');
   const setX=(w,x,snap)=>{const r=rowOf(w);r.classList.toggle('snap',!!snap);r.style.transform=x?`translateX(${x}px)`:'';w.classList.toggle('to-r',x>0);w.classList.toggle('to-l',x<0)};
   const close=()=>{if(open){setX(open,0,true);open=null}};
   const main=$('#main');
   main.addEventListener('pointerdown',e=>{
-    if(e.button>0||e.target.closest('input,.st,.sw-act'))return;
+    if(e.button>0||e.target.closest('input,.st,.sw-act')||document.body.classList.contains('selecting'))return;
     const w=e.target.closest('.swipe');if(!w)return;
     if(open&&open!==w)close();
     const m=new DOMMatrix(getComputedStyle(rowOf(w)).transform);

@@ -23,3 +23,12 @@ const noteLine=n=>`<div class="nl"><span class="dl">${fmtY(n.date)}</span> <span
   for(const t of['pointerdown','keydown','wheel'])document.addEventListener(t,hide,true);
   document.addEventListener('scroll',hide,true);
 })();
+
+/* Undo toast shared by timeline drags, deletes and bulk actions */
+let toastT=0;
+function toast(msg,undo){
+  let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}
+  t.innerHTML=`<span>${esc(msg)}</span><button type="button">Undo</button>`;t.hidden=false;
+  t.querySelector('button').onclick=()=>{undo();t.hidden=true};
+  clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},8000);
+}

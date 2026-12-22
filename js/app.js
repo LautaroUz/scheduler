@@ -4,6 +4,7 @@ function render(){
   document.querySelectorAll('nav button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
   $('#main').innerHTML=syncBanner()+views[view]();
   if(view==='timeline')tlRestore();
+  selUpdate();
 }
 $('#main').onclick=e=>{
   const el=e.target.closest('[data-act]');if(!el)return;
@@ -15,8 +16,11 @@ $('#main').onclick=e=>{
   else if(a==='tlDeps'||a==='tlGroup'||a==='tlEdit'){const k={tlDeps:'tl.deps',tlGroup:'tl.group',tlEdit:'tl.edit'}[a];const on=pref(k,'0')!=='1';setPref(k,on?'1':'0');el.setAttribute('aria-checked',String(on));setTimeout(render,matchMedia('(prefers-reduced-motion:reduce)').matches?0:180)}
   else if(a==='newGoal')openGoal();
   else if(a==='editGoal')openGoal(id);
+  else if(a==='toggleSec'){const n=el.dataset.sec;secState[n]=!secOpen(n);repaintList()}
+  else if(a==='toggleGoal'){goalOpen.has(id)?goalOpen.delete(id):goalOpen.add(id);render()}
+  else if(a==='delGoal')askDelete('goal',[id]);
   else if(a==='toggle'){const t=db.tasks.find(t=>t.id===id),done=el.checked;if(done&&blockers(t).finish.length){render();return}t.status=done?'done':'open';t.doneAt=done?today():'';t.updatedAt=now();done?spawnNext(t):undoNext(t);save();render()}
-  else if(a==='delTask'){const t=db.tasks.find(t=>t.id===id);if(t){t.deleted=true;t.updatedAt=now();save();render()}}
+  else if(a==='delTask')askDelete('task',[id]);
   else if(a==='mode'){sum.mode=el.dataset.v;render()}
   else if(a==='prev'||a==='next'){const s=a==='next'?1:-1;if(sum.mode==='year')sum.y+=s;else{sum.m+=s;if(sum.m<0){sum.m=11;sum.y--}if(sum.m>11){sum.m=0;sum.y++}}render()}
   else if(a==='sync')syncNow();

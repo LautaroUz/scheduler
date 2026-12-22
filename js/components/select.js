@@ -1,0 +1,111 @@
+/* Multi-select (hold a card ~1s), bulk mark-done / delete, and delete confirmation with undo */
+const sel={kind:'',ids:new Set()};
+const HOLD=1000;
+const selBar=document.createElement('div');
+selBar.id='selbar';selBar.className='selbar';selBar.hidden=true;
+selBar.innerHTML='<span id="selcount"></span><button type="button" data-sel="all">Select all</button><button type="button" data-sel="start">Start</button><button type="button" class="pri" data-sel="done">Mark done</button><button type="button" class="dangerbtn" data-sel="del">Delete</button><button type="button" class="selx" data-sel="x" aria-label="Cancel selection" data-hint="Cancel">✕</button>';
+document.body.appendChild(selBar);
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+function selUpdate(){
+  const ok=sel.ids.size&&((sel.kind==='task'&&(view==='tasks'||view==='goals'))||(sel.kind==='goal'&&view==='goals'));
+  if(!ok){sel.ids.clear();sel.kind=''}
+  document.body.classList.toggle('selecting',!!sel.ids.size);
+  selBar.hidden=!sel.ids.size;
+  $('#selcount').textContent=plural(sel.ids.size,sel.kind)+' selected';
+  const total=[...document.querySelectorAll('.swipe[data-id]')].filter(w=>kindOf(w)===sel.kind).length;
+  selBar.querySelector('[data-sel=all]').hidden=sel.ids.size>=total;
+  selBar.querySelector('[data-sel=start]').hidden=sel.kind!=='task';
+}
+function selClear(){sel.ids.clear();sel.kind='';render()}
+function selToggle(id){
+  sel.ids.has(id)?sel.ids.delete(id):sel.ids.add(id);
+  if(!sel.ids.size)sel.kind='';
+  document.querySelectorAll('.swipe[data-id]').forEach(w=>w.classList.toggle('sel',sel.ids.has(w.dataset.id)));
+  selUpdate();
+}
+const kindOf=w=>w.querySelector('.row')?'task':'goal';
+
+/* Long press to start selecting */
+let lp=null,lpFired=false;
+const main=$('#main');
+main.addEventListener('pointerdown',e=>{
+  lpFired=false;
+  if(e.button>0||sel.ids.size||e.target.closest('input,.st,.sw-act'))return;
+  const w=e.target.closest('.swipe[data-id]');if(!w)return;
+  lp={x:e.clientX,y:e.clientY,id:e.pointerId,t:setTimeout(()=>{
+    lp=null;lpFired=true;sel.kind=kindOf(w);sel.ids.add(w.dataset.id);render();
+  },HOLD)};
+});
+const lpCancel=e=>{if(lp&&(!e||e.pointerId===lp.id)){clearTimeout(lp.t);lp=null}};
+main.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>8)lpCancel(e)});
+main.addEventListener('pointerup',lpCancel);
+main.addEventListener('pointercancel',lpCancel);
+main.addEventListener('contextmenu',e=>{if(e.target.closest('.swipe[data-id]')&&(lp||lpFired||sel.ids.size))e.preventDefault()});
+/* While selecting, a click toggles the card instead of its normal action */
+main.addEventListener('click',e=>{
+  if(lpFired){lpFired=false;e.stopPropagation();e.preventDefault();return}
+  if(!sel.ids.size)return;
+  const w=e.target.closest('.swipe[data-id]');
+  e.stopPropagation();e.preventDefault();
+  if(w&&kindOf(w)===sel.kind)selToggle(w.dataset.id);
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sel.ids.size&&!$('#dlg').open)selClear()});
+
+selBar.onclick=e=>{
+  const b=e.target.closest('[data-sel]');if(!b)return;
+  const k=b.dataset.sel,ids=[...sel.ids];
+  if(k==='x')selClear();
+  else if(k==='all'){document.querySelectorAll('.swipe[data-id]').forEach(w=>{if(kindOf(w)===sel.kind)sel.ids.add(w.dataset.id)});selToggleRefresh()}
+  else if(k==='del')askDelete(sel.kind,ids);
+  else if(k==='done')bulkDone(sel.kind,ids);
+  else if(k==='start')bulkStart(ids);
+};
+function selToggleRefresh(){document.querySelectorAll('.swipe[data-id]').forEach(w=>w.classList.toggle('sel',sel.ids.has(w.dataset.id)));selUpdate()}
+
+/* Delete with confirmation and undo. back() reopens the editor if the user cancels. */
+function askDelete(kind,ids,back){
+  const list=kind==='task'?db.tasks:db.goals,items=ids.map(id=>list.find(x=>x.id===id)).filter(Boolean);
+  if(!items.length)return;
+  const dlg=$('#dlg');if(dlg.open)dlg.close();
+  const one=items.length===1,what=one?'“'+items[0].title+'”':plural(items.length,kind);
+  dlg.innerHTML=`<form method="dialog" id="f"><h2 class="dlg-title">Delete ${esc(what)}?</h2>
+  <p class="mn-txt">${kind==='goal'?'The goal will be removed. Its tasks stay, but no longer belong to a goal.':'This removes '+(one?'the task':'these tasks')+' from your list.'} You can undo it right afterwards.</p>
+  <div class="btns"><span></span><button type="button" id="cx">Cancel</button><button type="button" class="pri danger" id="ok">Delete</button></div></form>`;
+  dlg.showModal();
+  $('#cx').onclick=()=>{dlg.close();if(back)back()};
+  $('#ok').onclick=()=>{
+    dlg.close();
+    items.forEach(x=>{x.deleted=true;x.updatedAt=now()});
+    sel.ids.clear();sel.kind='';save();render();
+    toast('Deleted '+(one?'“'+items[0].title+'”':plural(items.length,kind)),()=>{items.forEach(x=>{x.deleted=false;x.updatedAt=now()});save();render()});
+  };
+}
+
+/* Mark done: tasks directly; goals complete every open task linked to them (in dependency order) */
+function finishTask(t){t.status='done';t.doneAt=today();t.updatedAt=now();spawnNext(t)}
+function bulkDone(kind,ids){
+  let targets=kind==='task'?ids.map(id=>db.tasks.find(t=>t.id===id)).filter(t=>t&&!t.deleted):live(db.tasks).filter(t=>ids.includes(t.goalId));
+  targets=targets.filter(t=>t.status!=='done');
+  const changed=[];
+  for(let pass=0;pass<targets.length+1;pass++){
+    let any=false;
+    targets.forEach(t=>{if(t.status!=='done'&&!blockers(t).finish.length){finishTask(t);changed.push(t);any=true}});
+    if(!any)break;
+  }
+  const skipped=targets.length-changed.length;
+  if(!changed.length){toast(targets.length?'Blocked by requirements, nothing was marked done':'Nothing to mark done',()=>{});return}
+  sel.ids.clear();sel.kind='';save();render();
+  toast(plural(changed.length,'task')+' marked done'+(skipped?', '+skipped+' blocked skipped':''),()=>{
+    changed.forEach(t=>{undoNext(t);t.status='open';t.doneAt='';t.updatedAt=now()});save();render();
+  });
+}
+
+/* Start: marks every selected open task that is not started yet; started ones are ignored, blocked ones skipped */
+function bulkStart(ids){
+  const ts=ids.map(id=>db.tasks.find(t=>t.id===id)).filter(t=>t&&!t.deleted&&t.status!=='done'&&!t.startedAt);
+  const ok=ts.filter(t=>!blockers(t).start.length),blocked=ts.length-ok.length;
+  if(!ok.length){toast(ts.length?'Blocked by requirements, nothing was started':'Nothing to start, they are already started',()=>{});return}
+  ok.forEach(t=>{t.startedAt=today();t.updatedAt=now()});
+  sel.ids.clear();sel.kind='';save();render();
+  toast(plural(ok.length,'task')+' started'+(blocked?', '+blocked+' blocked skipped':''),()=>{ok.forEach(t=>{t.startedAt='';t.updatedAt=now()});save();render()});
+}

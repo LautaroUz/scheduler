@@ -39,12 +39,18 @@ function paintFilters(){
   repaintList();
 }
 const FICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6l1.5 1.5L8 4.5M3.5 12.5L5 14l3-3M3.5 19l1.5 1.5L8 17.5M12 6h9M12 12.5h9M12 19h9"/></svg>';
+/* Collapsible categories: Recently done starts collapsed unless a search or filter is active */
+const secState={};
+const secOpen=n=>n in secState?secState[n]:(n!=='Recently done'||fCount()>0||!!filt.q.trim());
 function taskList(){
   const all=live(db.tasks),t=all.filter(passes),td=today(),wk=addDays(td,7);
   if(!all.length)return'<p class="empty">No tasks yet. Add one with a deadline and it will appear here.</p>';
   const open=t.filter(x=>x.status!=='done').sort((a,b)=>a.deadline.localeCompare(b.deadline)||PR[pr(b)]-PR[pr(a)]);
   const groups=[['Overdue',open.filter(x=>x.deadline<td)],['Next 7 days',open.filter(x=>x.deadline>=td&&x.deadline<=wk)],['Later',open.filter(x=>x.deadline>wk)],['Recently done',t.filter(x=>x.status==='done').sort((a,b)=>b.doneAt.localeCompare(a.doneAt)).slice(0,filt.st.has('done')?1e9:10)]].filter(g=>g[1].length);
-  return groups.length?groups.map(g=>`<h2 class="sec${g[0]==='Overdue'?' sec-bad':''}">${g[0]}<span>${g[1].length}</span></h2>`+`<div class="tgrid">${g[1].map(row).join('')}</div>`).join(''):'<p class="empty">No tasks match these filters.</p>';
+  return groups.length?groups.map(g=>{
+    const o=secOpen(g[0]);
+    return`<h2 class="sec sec-t${g[0]==='Overdue'?' sec-bad':''}"><button type="button" class="sec-btn" data-act="toggleSec" data-sec="${g[0]}" aria-expanded="${o}"><svg class="chev${o?' open':''}" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><b class="sn">${g[0]}</b><span>${g[1].length}</span></button></h2>`+(o?`<div class="tgrid">${g[1].map(x=>row(x)).join('')}</div>`:'');
+  }).join(''):'<p class="empty">No tasks match these filters.</p>';
 }
 const FAB='<button class="fab" data-act="newTask" aria-label="Add task"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add task</span></button>';
 function filterBar(){

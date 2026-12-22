@@ -126,13 +126,7 @@ $('#main').addEventListener('mouseleave',()=>{if(!drag)tip.hidden=true});
 document.addEventListener('scroll',()=>{tip.hidden=true},true);
 
 /* Drag to reschedule: the line moves the task, the end dots change its start or deadline */
-let drag=null,tlBlock=false,toastT=0;
-function toast(msg,undo){
-  let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}
-  t.innerHTML=`<span>${esc(msg)}</span><button type="button">Undo</button>`;t.hidden=false;
-  t.querySelector('button').onclick=()=>{undo();t.hidden=true};
-  clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},7000);
-}
+let drag=null,tlBlock=false;
 $('#main').addEventListener('pointerdown',e=>{
   if(e.button>0||!tlOn('edit'))return;
   const b=e.target.closest('.tb');if(!b||b.classList.contains('lock'))return;

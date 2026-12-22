@@ -39,9 +39,9 @@ function vSummary(){
     <div class="panel">${stack(c)}<div class="lg"><span><i class="c-ontime"></i>On time ${c.ontime}</span><span><i class="c-late"></i>Done late ${c.late}</span><span><i class="c-missed"></i>Missed ${c.missed}</span><span><i class="c-open"></i>Still open ${c.open}</span></div></div>
     <p class="hint">“Completed” counts tasks finished inside the period. The other figures cover tasks whose due date falls inside it.</p>
     ${months}<h2 class="sec">By priority</h2><div class="panel">${byP}</div>
-    ${doneIn.length?'<h2 class="sec">Completed<span>'+doneIn.length+'</span></h2>'+doneIn.map(row).join(''):''}
-    ${missed.length?'<h2 class="sec sec-bad">Missed<span>'+missed.length+'</span></h2>'+missed.map(row).join(''):''}
-    ${still.length?'<h2 class="sec">Still open<span>'+still.length+'</span></h2>'+still.map(row).join(''):''}
+    ${doneIn.length?'<h2 class="sec">Completed<span>'+doneIn.length+'</span></h2>'+doneIn.map(x=>row(x)).join(''):''}
+    ${missed.length?'<h2 class="sec sec-bad">Missed<span>'+missed.length+'</span></h2>'+missed.map(x=>row(x)).join(''):''}
+    ${still.length?'<h2 class="sec">Still open<span>'+still.length+'</span></h2>'+still.map(x=>row(x)).join(''):''}
     <h2 class="sec">Progress notes</h2>${notesHTML||'<p class="hint">No notes in this period.</p>'}
     ${goals}`;
 }

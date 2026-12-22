@@ -41,7 +41,7 @@ function openTask(id){
     save();render()};
   $('#cx').onclick=()=>$('#dlg').close();
   if(id){
-    $('#del').onclick=()=>{x.deleted=true;x.updatedAt=now();save();render();$('#dlg').close()};
+    $('#del').onclick=()=>askDelete('task',[id],()=>openTask(id));
     $('#na').onclick=()=>{const t=$('#nt').value.trim();if(!t)return;
       db.notes.push({id:uid(),taskId:id,date:$('#nd').value||today(),kind:$('#nk').value,text:t,updatedAt:now()});
       save();$('#nt').value='';$('#nl').innerHTML=notesList(id);render()};

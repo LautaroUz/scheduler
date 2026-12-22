@@ -1,4 +1,16 @@
-.goal{margin:.5rem 0;padding:.9rem 1rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
-.goal .top{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:.6rem}
+.gwrap{margin:.6rem 0}
+.goal{position:relative;padding:.9rem 1rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.goal.snap{transition:transform .2s ease}
+.goal .top{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.6rem}
+.goal .ttl{display:flex;align-items:center;gap:.4rem;width:auto;min-width:0}
+.goal .chev{flex:none;width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;color:var(--text-muted);transition:transform .15s}
+.goal.open .chev{transform:rotate(90deg)}
 .goal .dl{font-weight:600;color:var(--accent)}
 .goal .bar{height:.6rem}
+.goal:hover{border-color:var(--accent)}
+.gtasks{margin:.5rem 0 .2rem 1.2rem;padding-left:.9rem;border-left:2px solid var(--accent-soft)}
+.gtasks .tgrid{margin-top:0}
+.gempty{padding:.8rem 0;text-align:left}
+@media (prefers-reduced-motion:reduce){.goal .chev,.goal.snap{transition:none}}
+.goal.complete .dl{color:var(--success)}
+.goal.complete .c-goal{background:var(--success)}
