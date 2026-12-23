@@ -1,4 +1,4 @@
-const CACHE = 'plan-v61';
+const CACHE = 'plan-v62';
 const FILES = [
   './',
   './index.html',
@@ -54,7 +54,8 @@ const FILES = [
 ];
 self.addEventListener('install', e => {
   // No skipWaiting here: a new version waits until the app asks for it (the "Update" toast / settings button).
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
+  // cache:'reload' skips the browser's HTTP cache, so a new version never stores stale copies of its files
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))));
 });
 self.addEventListener('message', e => { if (e.data === 'skip') self.skipWaiting(); });
 self.addEventListener('activate', e => {
@@ -66,7 +67,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
     caches.match(e.request).then(hit => {
-      const net = fetch(e.request).then(r => {
+      const net = fetch(e.request, { cache: 'no-cache' }).then(r => {
         if (r.ok && new URL(e.request.url).origin === location.origin) {
           const copy = r.clone();
           caches.open(CACHE).then(c => c.put(e.request, copy));
