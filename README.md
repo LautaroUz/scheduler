@@ -59,6 +59,8 @@ If you host your own copy, you need your own Google OAuth client:
 
 Everything is kept in the browser's `localStorage`. Clearing site data removes it, so export a backup now and then or turn on sync. "Delete all data" in the settings menu wipes the local copy, and lets you also delete the Drive copy if you are connected.
 
+The [privacy policy](privacy.html) describes what is stored and where.
+
 ## Development notes
 
 There are no tests and nothing to build. See [CLAUDE.md](CLAUDE.md) for the architecture: scripts share one global scope and are loaded in order from `index.html`, the UI is rebuilt from template strings by `render()`, and records are soft-deleted so sync works.
