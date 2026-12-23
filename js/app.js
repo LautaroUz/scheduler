@@ -28,7 +28,7 @@ addEventListener('scroll',()=>{
 function render(){
   if(!holdH)$('#main').style.minHeight='';
   document.querySelectorAll('nav button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
-  $('#main').innerHTML=syncBanner()+views[view]();
+  $("#main").innerHTML=views[view]();
   if(view==='timeline')tlRestore();
   selUpdate();
 }
@@ -70,6 +70,6 @@ $('#imp').onchange=async e=>{
   try{const r=JSON.parse(await f.text());if(!Array.isArray(r.tasks)||!Array.isArray(r.goals))throw 0;db=mergeInto(db,r);save();render()}
   catch(err){toast('That file is not a Scheduler backup.')}
 };
-render();
+render();syncPrompt();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&hasToken())syncNow()});
