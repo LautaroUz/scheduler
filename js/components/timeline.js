@@ -1,7 +1,7 @@
 /* Timeline screen: priority-coloured lines, hover for the name, click for details, drag to reschedule */
 let tlShift=0;
 const tlMode=()=>pref('tl.mode','weeks'),tlOn=k=>pref('tl.'+k,'0')==='1';
-const dur=(s,e)=>{const n=dnum(e)-dnum(s)+1;return n+(n===1?' day':' days')};
+const dur=(s,e)=>{const n=dnum(e)-dnum(s)+1;return tx(n===1?'{0} day':'{0} days',n)};
 const span=x=>x.start&&x.start<x.deadline?fmtY(x.start)+' → '+fmtY(x.deadline):fmtY(x.deadline);
 const dayStr=n=>fmtY(fromNum(n));
 /* The chart renders three windows side by side (before, current, after) inside a horizontally scrolling box */
@@ -10,12 +10,12 @@ function tlWindow(){
   if(tlMode()==='months'||tlMode()==='quarter'){
     const q=tlMode()==='quarter',u=q?3:12,d=new Date(),y=d.getFullYear(),m=d.getMonth()+tlShift,w0=Date.UTC(y,m-1-u,1)/864e5,end=Date.UTC(y,m-1+2*u,1)/864e5;
     const ticks=Array.from({length:3*u},(_,i)=>{const t=new Date(Date.UTC(y,m-1-u+i,1));
-      return{n:t/864e5,label:t.toLocaleDateString(undefined,{month:'short',timeZone:'UTC',...(i===0||t.getUTCMonth()===0?{year:'numeric'}:{})})}});
+      return{n:t/864e5,label:t.toLocaleDateString(lang,{month:'short',timeZone:'UTC',...(i===0||t.getUTCMonth()===0?{year:'numeric'}:{})})}});
     return{w0,N:end-w0,ticks,step:q?1:3,unit:u};
   }
   if(tlMode()==='days'){
     const w0=dnum(td)-3+tlShift-14;
-    return{w0,N:42,step:7,unit:14,ticks:Array.from({length:42},(_,i)=>({n:w0+i,label:new Date((w0+i)*864e5).toLocaleDateString(undefined,{weekday:'short',day:'numeric',timeZone:'UTC'})}))};
+    return{w0,N:42,step:7,unit:14,ticks:Array.from({length:42},(_,i)=>({n:w0+i,label:new Date((w0+i)*864e5).toLocaleDateString(lang,{weekday:'short',day:'numeric',timeZone:'UTC'})}))};
   }
   const dow=(new Date(dnum(td)*864e5).getUTCDay()+6)%7,w0=dnum(td)-dow-7+tlShift*7-70;
   return{w0,N:210,step:4,unit:10,ticks:Array.from({length:30},(_,i)=>({n:w0+i*7,label:fmt(fromNum(w0+i*7))}))};
@@ -27,7 +27,7 @@ function tlChart(){
   let groups=[{items}];
   if(grouped){
     const gs=live(db.goals).sort((a,b)=>b.year-a.year||a.title.localeCompare(b.title));
-    groups=[...gs.map(g=>({cap:g.title+' ('+g.year+')',items:items.filter(i=>i.x.goalId===g.id)})),{cap:'No goal',items:items.filter(i=>!goalOf(i.x.goalId))}].filter(g=>g.items.length);
+    groups=[...gs.map(g=>({cap:g.title+' ('+g.year+')',items:items.filter(i=>i.x.goalId===g.id)})),{cap:tx('No goal'),items:items.filter(i=>!goalOf(i.x.goalId))}].filter(g=>g.items.length);
   }
   let row=0,caps='';
   groups.forEach(g=>{
@@ -51,9 +51,9 @@ function tlChart(){
       lines+=connector(A.r,B.r,X(A,d.type[0]==='f'?'end':'start'),X(B,d.type[1]==='s'?'start':'end'),conflicts(B.x).includes(d.task))}));
   }
   const nConf=items.filter(i=>i.x.status!=='done'&&conflicts(i.x).length).length;
-  return`<div class="tl-key"><span><i class="b-high"></i>High</span><span><i class="b-normal"></i>Normal</span><span><i class="b-low"></i>Low</span><span><i class="b-done"></i>Done</span><span><i class="b-late"></i>Overdue</span>${nConf?'<span><i class="b-clash b-normal"></i>Clashes with a requirement</span>':''}</div>
+  return`<div class="tl-key"><span><i class="b-high"></i>${tx('High')}</span><span><i class="b-normal"></i>${tx('Normal')}</span><span><i class="b-low"></i>${tx('Low')}</span><span><i class="b-done"></i>${tx('Done')}</span><span><i class="b-late"></i>${tx('Overdue')}</span>${nConf?`<span><i class="b-clash b-normal"></i>${tx('Clashes with a requirement')}</span>`:''}</div>
   <div class="tl${tlOn('edit')?' edit':''}"><div class="tlin"><div class="tlh"><div class="trk">${hd}</div></div>
-  <div class="tlb" style="--rows:${row}" data-w0="${w0}" data-n="${N}">${gl}${showNow?`<u style="left:${nowX}"></u>`:''}${caps}${deps?`<div class="deps" aria-hidden="true">${lines}</div>`:''}${bars}${items.length?'':'<p class="tl-empty">Nothing scheduled in this period.</p>'}</div></div></div>`;
+  <div class="tlb" style="--rows:${row}" data-w0="${w0}" data-n="${N}">${gl}${showNow?`<u style="left:${nowX}"></u>`:''}${caps}${deps?`<div class="deps" aria-hidden="true">${lines}</div>`:''}${bars}${items.length?'':`<p class="tl-empty">${tx('Nothing scheduled in this period.')}</p>`}</div></div></div>`;
 }
 function connector(ka,kb,xa,xb,bad){
   const G='.7rem',c=bad?' bad':'',cy=k=>`calc(.5rem + ${k} * var(--lh) + var(--lh) / 2)`,back=xb<=xa;
@@ -65,12 +65,12 @@ function connector(ka,kb,xa,xb,bad){
 }
 function vTimeline(){
   const m=tlMode(),st=tlWindow().step,tg=(a,l,on)=>`<button type="button" class="tgl" role="switch" data-act="${a}" aria-checked="${on}"><span class="knob"><i></i></span>${l}</button>`;
-  return head('Timeline',`<span class="tlnav"><button data-act="tl" data-d="-${st}" aria-label="Back" data-hint="Previous period">‹</button> <button data-act="tl" data-d="0">Today</button> <button data-act="tl" data-d="${st}" aria-label="Forward" data-hint="Next period">›</button></span>`)+
+  return head(tx('Timeline'),`<span class="tlnav"><button data-act="tl" data-d="-${st}" aria-label="${tx('Back')}" data-hint="${tx('Previous period')}">‹</button> <button data-act="tl" data-d="0">${tx('Today')}</button> <button data-act="tl" data-d="${st}" aria-label="${tx('Forward')}" data-hint="${tx('Next period')}">›</button></span>`)+
     filterBar()+
-    `<div class="tl-opts"><div class="seg"><button data-act="tlMode" data-v="days" class="${m==='days'?'on':''}">Days</button><button data-act="tlMode" data-v="weeks" class="${m==='weeks'?'on':''}">Weeks</button><button data-act="tlMode" data-v="quarter" class="${m==='quarter'?'on':''}">Quarter</button><button data-act="tlMode" data-v="months" class="${m==='months'?'on':''}">Months</button></div>
-    <div class="tgls">${tg('tlDeps','Dependencies',tlOn('deps'))}${tg('tlGroup','Group by goal',tlOn('group'))}</div><div class="tgls tl-edit">${tg('tlEdit','Edit dates',tlOn('edit'))}</div></div>
-    <p class="hint"><span class="ohov">Hover a line to see the task, click it for details.</span><span class="otch">Tap a line for details.</span> Turn on Edit dates to drag a line to move it, or its end dots to change the dates.</p>
-    <div id="tlc">${tlChart()}</div>`+FAB;
+    `<div class="tl-opts"><div class="seg"><button data-act="tlMode" data-v="days" class="${m==='days'?'on':''}">${tx('Days')}</button><button data-act="tlMode" data-v="weeks" class="${m==='weeks'?'on':''}">${tx('Weeks')}</button><button data-act="tlMode" data-v="quarter" class="${m==='quarter'?'on':''}">${tx('Quarter')}</button><button data-act="tlMode" data-v="months" class="${m==='months'?'on':''}">${tx('Months')}</button></div>
+    <div class="tgls">${tg('tlDeps',tx('Dependencies'),tlOn('deps'))}${tg('tlGroup',tx('Group by goal'),tlOn('group'))}</div><div class="tgls tl-edit">${tg('tlEdit',tx('Edit dates'),tlOn('edit'))}</div></div>
+    <p class="hint"><span class="ohov">${tx('Hover a line to see the task, click it for details.')}</span><span class="otch">${tx('Tap a line for details.')}</span> ${tx('Turn on Edit dates to drag a line to move it, or its end dots to change the dates.')}</p>
+    <div id="tlc">${tlChart()}</div>`+FAB();
 }
 
 /* Sideways scrolling: wheel, drag on the background, and the arrow buttons; the window re-centres near either end */
@@ -161,7 +161,7 @@ function endDrag(e,cancel){
   else if(D.mode==='start')x.start=fromNum(D.s);
   else x.deadline=fromNum(D.en);
   x.updatedAt=now();save();render();
-  toast('Rescheduled “'+x.title+'”',()=>{x.start=prev.start;x.deadline=prev.deadline;x.updatedAt=now();save();render()});
+  toast(tx('Rescheduled “{0}”',x.title),()=>{x.start=prev.start;x.deadline=prev.deadline;x.updatedAt=now();save();render()});
 }
 $('#main').addEventListener('pointerup',e=>endDrag(e,false));
 $('#main').addEventListener('pointercancel',e=>endDrag(e,true));
@@ -171,16 +171,16 @@ $('#main').addEventListener('click',e=>{if(tlBlock){e.stopPropagation();e.preven
 function openTaskInfo(id){
   const x=db.tasks.find(t=>t.id===id&&!t.deleted);if(!x)return;
   tip.hidden=true;
-  const g=goalOf(x.goalId),done=x.status==='done',st=done?(x.doneAt<=x.deadline?'Done on time':'Done late'):x.deadline<today()?'Overdue':x.startedAt?'In progress':'Open';
+  const g=goalOf(x.goalId),done=x.status==='done',st=tx(done?(x.doneAt<=x.deadline?'Done on time':'Done late'):x.deadline<today()?'Overdue':x.startedAt?'In progress':'Open');
   const dp=depTasks(x),bl=blockers(x),cf=conflicts(x),ns=notesOf(id);
   $('#dlg').innerHTML=`<form method="dialog" id="f" class="split"><div class="dlg-body"><h2 class="dlg-title">${esc(x.title)}</h2>
-  <div class="chips"><span class="chip">${st}</span><span class="chip">${pr(x)[0].toUpperCase()+pr(x).slice(1)} priority</span>${g?`<span class="chip chip-goal">${esc(g.title)}</span>`:''}${x.repeat?`<span class="chip">↻ ${x.repeat}</span>`:''}</div>
-  <p class="mn-txt" style="margin-top:.8rem">${span(x)} · ${dur(x.start&&x.start<x.deadline?x.start:x.deadline,x.deadline)}${x.startedAt?`<br><span class="dl">Started ${fmtY(x.startedAt)}</span>`:''}${done?`<br><span class="dl">Done ${fmtY(x.doneAt)}</span>`:''}</p>
-  ${!done&&bl.finish.length?`<p class="hint bad">Blocked by ${esc([...new Set(bl.finish)].join(', '))}</p>`:''}
-  ${cf.length?`<p class="hint bad">⚠ Scheduled before ${esc(cf.map(t=>t.title).join(', '))} allows.</p>`:''}
-  ${dp.length?`<h2 class="sec">Requirements</h2>${dp.map(d=>`<div class="nl"><span class="tag">${DEP[d.type]}</span> ${esc(d.task.title)} <span class="dl">${d.task.status==='done'?'done':'open'}</span></div>`).join('')}`:''}
-  ${ns.length?`<h2 class="sec">Notes</h2>${ns.slice(0,3).map(noteLine).join('')}${ns.length>3?`<p class="dl">+ ${ns.length-3} more in the editor</p>`:''}`:''}
-  </div><div class="btns"><span></span><button type="button" id="cx">Close</button><button type="button" class="pri" id="ed">Edit task</button></div></form>`;
+  <div class="chips"><span class="chip">${st}</span><span class="chip">${tx('{0} priority',tx(pr(x)[0].toUpperCase()+pr(x).slice(1)))}</span>${g?`<span class="chip chip-goal">${esc(g.title)}</span>`:''}${x.repeat?`<span class="chip">↻ ${tx(x.repeat)}</span>`:''}</div>
+  <p class="mn-txt" style="margin-top:.8rem">${span(x)} · ${dur(x.start&&x.start<x.deadline?x.start:x.deadline,x.deadline)}${x.startedAt?`<br><span class="dl">${tx('Started {0}',fmtY(x.startedAt))}</span>`:''}${done?`<br><span class="dl">${tx('Done {0}',fmtY(x.doneAt))}</span>`:''}</p>
+  ${!done&&bl.finish.length?`<p class="hint bad">${esc(tx('Blocked by {0}',[...new Set(bl.finish)].join(', ')))}</p>`:''}
+  ${cf.length?`<p class="hint bad">⚠ ${esc(tx('Scheduled before {0} allows.',cf.map(t=>t.title).join(', ')))}</p>`:''}
+  ${dp.length?`<h2 class="sec">${tx('Requirements')}</h2>${dp.map(d=>`<div class="nl"><span class="tag">${depLabel(d.type)}</span> ${esc(d.task.title)} <span class="dl">${d.task.status==='done'?tx('done'):tx('open')}</span></div>`).join('')}`:''}
+  ${ns.length?`<h2 class="sec">${tx('Notes')}</h2>${ns.slice(0,3).map(noteLine).join('')}${ns.length>3?`<p class="dl">${tx('+ {0} more in the editor',ns.length-3)}</p>`:''}`:''}
+  </div><div class="btns"><span></span><button type="button" id="cx">${tx('Close')}</button><button type="button" class="pri" id="ed">${tx('Edit task')}</button></div></form>`;
   $('#dlg').showModal();
   $('#cx').onclick=()=>$('#dlg').close();
   $('#ed').onclick=()=>{$('#dlg').close();openTask(id)};

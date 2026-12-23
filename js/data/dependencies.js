@@ -1,5 +1,6 @@
 /* Task dependencies */
 const DEP={fs:'Finish → Start',ss:'Start → Start',ff:'Finish → Finish',sf:'Start → Finish'};
+const depLabel=k=>tx(DEP[k]);
 const started=t=>t.status==='done'||!!t.startedAt;
 function depTasks(t){
   return(t.deps||[]).map(d=>({...d,task:live(db.tasks).find(x=>x.id===d.id)})).filter(d=>d.task);

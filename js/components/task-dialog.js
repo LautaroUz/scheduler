@@ -1,5 +1,5 @@
 /* Task dialog: fields, notes and requirements (both expandable with +, drag to reorder). Everything is saved with Save task. */
-const GRIP='<span class="grip" role="img" aria-label="Drag to reorder" data-hint="Drag to reorder"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>';
+const GRIP=()=>`<span class="grip" role="img" aria-label="${tx('Drag to reorder')}" data-hint="${tx('Drag to reorder')}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>`;
 const REQ='<span class="req" aria-hidden="true">*</span>';
 /* Hold the grip and drag to reorder the .item children of a list; done(ids) gets the new order */
 function sortable(list,done){
@@ -38,29 +38,29 @@ function openTask(id,def){
   const depTask=d=>{const a=db.tasks.find(t=>t.id===d.id);return a&&!a.deleted?a:null};
   const paintNotes=()=>{
     $('#cn').textContent=ns.length||'';
-    $('#nl').innerHTML=ns.length?ns.map(n=>`<div class="item" data-i="${n.id}">${GRIP}<div class="ib"><span class="dl">${fmtY(n.date)}</span> <span class="tag">${n.kind==='needs'?'needed':'progress'}</span><div class="nt">${esc(n.text)}</div></div><button type="button" class="x" data-nd="${n.id}" aria-label="Delete note">×</button></div>`).join(''):'<p class="dl none">No notes yet</p>';
+    $('#nl').innerHTML=ns.length?ns.map(n=>`<div class="item" data-i="${n.id}">${GRIP()}<div class="ib"><span class="dl">${fmtY(n.date)}</span> <span class="tag">${n.kind==='needs'?tx('needed'):tx('progress')}</span><div class="nt">${esc(n.text)}</div></div><button type="button" class="x" data-nd="${n.id}" aria-label="${tx('Delete note')}">×</button></div>`).join(''):`<p class="dl none">${tx('No notes yet')}</p>`;
   };
   const paintDeps=()=>{
     const shown=deps.filter(depTask);
     $('#cr').textContent=shown.length||'';
-    $('#dp').innerHTML=shown.length?shown.map(d=>{const a=depTask(d);return`<div class="item" data-i="${d.id}">${GRIP}<div class="ib"><span class="tag">${DEP[d.type]}</span> ${esc(a.title)} <span class="dl">${a.status==='done'?'done':'open'}</span></div><button type="button" class="x" data-dx="${d.id}" aria-label="Remove requirement">×</button></div>`}).join(''):'<p class="dl none">No requirements</p>';
+    $('#dp').innerHTML=shown.length?shown.map(d=>{const a=depTask(d);return`<div class="item" data-i="${d.id}">${GRIP()}<div class="ib"><span class="tag">${depLabel(d.type)}</span> ${esc(a.title)} <span class="dl">${a.status==='done'?tx('done'):tx('open')}</span></div><button type="button" class="x" data-dx="${d.id}" aria-label="${tx('Remove requirement')}">×</button></div>`}).join(''):`<p class="dl none">${tx('No requirements')}</p>`;
     const c=live(db.tasks).filter(t=>t.id!==id&&!deps.some(d=>d.id===t.id)&&!(id&&reaches(t.id,id)));
     $('#dc').innerHTML=c.map(t=>`<option value="${t.id}">${esc(t.title)} (${fmt(t.deadline)})</option>`).join('');
     $('#da').disabled=!c.length;
   };
   const box=dsecHead;
-  $('#dlg').innerHTML=`<form method="dialog" id="f" class="split"><div class="dlg-body"><h2 class="dlg-title">${id?'Edit task':'New task'}</h2><p class="reqnote">${REQ} Required</p>
-  <label>Title ${REQ}<input name="title" required value="${esc(x.title)}"></label>
-  <div class="two"><label>Starts (optional, for a period)<input type="date" name="start" value="${x.start||''}"></label><label>Due date ${REQ}<input type="date" name="deadline" required value="${x.deadline}"></label></div>
-  <div class="two"><label>Priority<select name="priority">${['high','normal','low'].map(p=>`<option value="${p}" ${pr(x)===p?'selected':''}>${p[0].toUpperCase()+p.slice(1)}</option>`).join('')}</select></label>
-  <label>Goal<select name="goalId"><option value="">None</option>${goals.map(g=>`<option value="${g.id}" ${g.id===x.goalId?'selected':''}>${esc(g.title)} (${g.year})</option>`).join('')}</select></label></div>
-  <label>Repeats<select name="repeat">${[['','Never'],['daily','Daily'],['weekly','Weekly'],['monthly','Monthly'],['yearly','Yearly']].map(r=>`<option value="${r[0]}" ${(x.repeat||'')===r[0]?'selected':''}>${r[1]}</option>`).join('')}</select></label>
-  <label>Started on (optional)<input type="date" name="startedAt" value="${x.startedAt||''}"></label>
-  ${box('n','Notes','Add a note')}<div class="addbox" id="bn" inert><div class="abi"><div class="two"><label>Date<input type="date" id="nd" value="${today()}"></label><label>Type<select id="nk"><option value="progress">Progress</option><option value="needs">Needed to continue</option></select></label></div>
-  <label>Note<textarea id="nt" rows="3"></textarea></label><button type="button" id="na" class="soft">Add note</button></div></div><div class="slist" id="nl"></div></section>
-  ${box('r','Requirements','Add a requirement')}<div class="addbox" id="br" inert><div class="abi"><div class="two"><label>This task depends on<select id="dc"></select></label><label>Type<select id="dt">${Object.entries(DEP).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label></div>
-  <button type="button" id="da" class="soft">Add requirement</button></div></div><div class="slist" id="dp"></div></section>
-  </div><div class="btns">${id?'<button type="button" class="del" id="del">Delete</button>':''}<span></span><button type="button" id="cx">Cancel</button><button class="pri">Save task</button></div></form>`;
+  $('#dlg').innerHTML=`<form method="dialog" id="f" class="split"><div class="dlg-body"><h2 class="dlg-title">${id?tx('Edit task'):tx('New task')}</h2><p class="reqnote">${REQ} ${tx('Required')}</p>
+  <label>${tx('Title')} ${REQ}<input name="title" required value="${esc(x.title)}"></label>
+  <div class="two"><label>${tx('Starts (optional, for a period)')}<input type="date" name="start" value="${x.start||''}"></label><label>${tx('Due date')} ${REQ}<input type="date" name="deadline" required value="${x.deadline}"></label></div>
+  <div class="two"><label>${tx('Priority')}<select name="priority">${['high','normal','low'].map(p=>`<option value="${p}" ${pr(x)===p?'selected':''}>${tx(p[0].toUpperCase()+p.slice(1))}</option>`).join('')}</select></label>
+  <label>${tx('Goal')}<select name="goalId"><option value="">${tx('None')}</option>${goals.map(g=>`<option value="${g.id}" ${g.id===x.goalId?'selected':''}>${esc(g.title)} (${g.year})</option>`).join('')}</select></label></div>
+  <label>${tx('Repeats')}<select name="repeat">${[['','Never'],['daily','Daily'],['weekly','Weekly'],['monthly','Monthly'],['yearly','Yearly']].map(r=>`<option value="${r[0]}" ${(x.repeat||'')===r[0]?'selected':''}>${tx(r[1])}</option>`).join('')}</select></label>
+  <label>${tx('Started on (optional)')}<input type="date" name="startedAt" value="${x.startedAt||''}"></label>
+  ${box('n',tx('Notes'),tx('Add a note'))}<div class="addbox" id="bn" inert><div class="abi"><div class="two"><label>${tx('Date')}<input type="date" id="nd" value="${today()}"></label><label>${tx('Type')}<select id="nk"><option value="progress">${tx('Progress')}</option><option value="needs">${tx('Needed to continue')}</option></select></label></div>
+  <label>${tx('Note')}<textarea id="nt" rows="3"></textarea></label><button type="button" id="na" class="soft">${tx('Add note')}</button></div></div><div class="slist" id="nl"></div></section>
+  ${box('r',tx('Requirements'),tx('Add a requirement'))}<div class="addbox" id="br" inert><div class="abi"><div class="two"><label>${tx('This task depends on')}<select id="dc"></select></label><label>${tx('Type')}<select id="dt">${Object.keys(DEP).map(k=>`<option value="${k}">${depLabel(k)}</option>`).join('')}</select></label></div>
+  <button type="button" id="da" class="soft">${tx('Add requirement')}</button></div></div><div class="slist" id="dp"></div></section>
+  </div><div class="btns">${id?`<button type="button" class="del" id="del">${tx('Delete')}</button>`:''}<span></span><button type="button" id="cx">${tx('Cancel')}</button><button class="pri">${tx('Save task')}</button></div></form>`;
   $('#dlg').showModal();
   paintNotes();paintDeps();
   /* expandable add boxes */
@@ -82,7 +82,7 @@ function openTask(id,def){
     d.deps=deps;
     const bs=blockers({...x,...d}).start;
     let warn='';
-    if(d.startedAt&&!x.startedAt&&bs.length){warn='Not marked as started: waiting on '+[...new Set(bs)].join(', ')+'.';d.startedAt=''}
+    if(d.startedAt&&!x.startedAt&&bs.length){warn=tx('Not marked as started: waiting on {0}.',[...new Set(bs)].join(', '));d.startedAt=''}
     if(id)Object.assign(x,d,{updatedAt:now()});else db.tasks.push({id:tid,status:'open',doneAt:'',...d,updatedAt:now()});
     const keep=new Set(ns.map(n=>n.id));
     db.notes.forEach(n=>{if(n.taskId===tid&&!n.deleted&&!keep.has(n.id)){n.deleted=true;n.updatedAt=now()}});

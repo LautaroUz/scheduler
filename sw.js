@@ -1,4 +1,4 @@
-const CACHE = 'plan-v50';
+const CACHE = 'plan-v54';
 const FILES = [
   './',
   './index.html',
@@ -21,6 +21,8 @@ const FILES = [
   './css/components/sync-bar.css',
   './css/components/outline.css',
   './css/components/print.css',
+  './js/i18n.js',
+  './js/lang/es.js',
   './js/ui.js',
   './js/data/dates.js',
   './js/data/store.js',

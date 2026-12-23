@@ -64,3 +64,9 @@ form.split .btns{position:static;flex:none;margin:0;padding:.9rem 1.4rem 1rem;bo
 .pick{font-size:.9rem;color:var(--text)}
 .pick select{padding:.8rem 1rem;border:2px solid var(--accent);border-radius:var(--radius-sm);background:var(--surface);font-size:1rem;font-weight:500;color:var(--text)}
 .dlg-body .hint.bad{margin:.8rem 0 0}
+.langs{display:grid;gap:.5rem;margin-top:.8rem}
+.lang{display:flex;justify-content:space-between;align-items:center;width:100%;padding:.75rem 1rem;border:2px solid var(--border);border-radius:var(--radius-sm);background:none;text-align:left;font-size:1rem}
+.lang:hover{border-color:var(--accent)}
+.lang.on{border-color:var(--accent);background:var(--accent-soft);color:var(--on-accent-soft);font-weight:600}
+.lang em{font-style:normal;font-size:.78rem;font-weight:400;color:var(--text-muted)}
+.lang .flag{font-style:normal;font-size:1.3rem;margin-right:.6rem;vertical-align:-.1em}

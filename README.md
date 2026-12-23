@@ -14,6 +14,7 @@ A personal task scheduler that runs in the browser and installs as an app (PWA).
 - **Page outline**: a side panel (toggle with the button on the left edge or the `O` key) that works like a document index and jumps between the sections of the current tab.
 - **Safe editing**: deleting asks first and offers undo. Dialogs warn before discarding changes.
 - **Themes**: light, dark or automatic, with several accent colours.
+- **Languages**: English and Spanish. The app follows your browser's language by default, and you can change it in the settings menu.
 - **Backups**: export and import a JSON backup from the settings menu.
 
 ## Run it

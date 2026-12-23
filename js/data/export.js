@@ -8,7 +8,7 @@ const csvCell=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.
 function exportCSV(){
   const[a,b]=range(),inR=within(a,b);
   const rows=live(db.tasks).filter(t=>inR(t.deadline)||inR(t.doneAt)).sort((p,q)=>p.deadline.localeCompare(q.deadline));
-  const cols=['Title','Priority','Goal','Start','Due','Status','Completed','Repeats','Notes'];
+  const cols=tx('Title,Priority,Goal,Start,Due,Status,Completed,Repeats,Notes').split(',');
   const lines=[cols,...rows.map(t=>{const g=goalOf(t.goalId);
     return[t.title,pr(t),g?g.title:'',t.start||'',t.deadline,status(t),t.doneAt||'',t.repeat||'',
       notesOf(t.id).reverse().map(n=>n.date+' ['+n.kind+'] '+n.text).join(' | ')]})];

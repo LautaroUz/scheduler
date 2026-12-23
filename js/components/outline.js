@@ -1,7 +1,7 @@
 /* Page outline: edge button + side panel listing the sections of the current tab (like a doc's index); click to jump, follows the scroll */
 const OLI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11"/></svg>';
 const olEl=document.createElement('div');
-olEl.innerHTML=`<button type="button" id="olbtn" class="olbtn" aria-label="Page outline" data-hint="Page outline (O)" aria-keyshortcuts="O" aria-controls="outline" aria-expanded="false">${OLI}</button><aside id="outline" class="outline" aria-label="Page outline"><button type="button" class="olclose" id="olclose" aria-label="Close outline">&times;</button><span class="brand olbrand" aria-hidden="true">Scheduler</span><h2>On this page</h2><div class="olacts" id="olacts" hidden><button type="button" data-ol="1">Expand all</button><button type="button" data-ol="0">Collapse all</button></div><div id="olist"></div></aside>`;
+olEl.innerHTML=`<button type="button" id="olbtn" class="olbtn" aria-label="${tx('Page outline')}" data-hint="${tx('Page outline')} (O)" aria-keyshortcuts="O" aria-controls="outline" aria-expanded="false">${OLI}</button><aside id="outline" class="outline" aria-label="${tx('Page outline')}"><button type="button" class="olclose" id="olclose" aria-label="${tx('Close outline')}">&times;</button><span class="brand olbrand" aria-hidden="true">Scheduler</span><h2>${tx('On this page')}</h2><div class="olacts" id="olacts" hidden><button type="button" data-ol="1">${tx('Expand all')}</button><button type="button" data-ol="0">${tx('Collapse all')}</button></div><div id="olist"></div></aside>`;
 document.body.append(...olEl.children);
 function olItems(){
   const out=[];

@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const head=(t,btn)=>`<div class="head"><h1>${t}</h1>${btn||''}</div>`;
-const noteLine=n=>`<div class="nl"><span class="dl">${fmtY(n.date)}</span> <span class="tag">${n.kind==='needs'?'needed':'progress'}</span><div class="nt">${esc(n.text)}</div></div>`;
+const noteLine=n=>`<div class="nl"><span class="dl">${fmtY(n.date)}</span> <span class="tag">${n.kind==='needs'?tx('needed'):tx('progress')}</span><div class="nt">${esc(n.text)}</div></div>`;
 
 /* Hover hints: elements with data-hint show a small label after the pointer rests on them */
 (()=>{
@@ -30,7 +30,7 @@ const noteLine=n=>`<div class="nl"><span class="dl">${fmtY(n.date)}</span> <span
 let toastT=0;
 function toast(msg,undo){
   let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}
-  t.innerHTML=`<span>${esc(msg)}</span>${undo?'<button type="button">Undo</button>':''}`;t.hidden=false;
+  t.innerHTML=`<span>${esc(msg)}</span>${undo?`<button type="button">${tx('Undo')}</button>`:''}`;t.hidden=false;
   if(undo)t.querySelector('button').onclick=()=>{undo();t.hidden=true};
   clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},8000);
 }
@@ -45,7 +45,7 @@ function closeDlg(){
   if(!btns||f.querySelector('.discard'))return;
   btns.hidden=true;
   const bar=document.createElement('div');bar.className='btns discard';bar.setAttribute('role','alert');
-  bar.innerHTML='<strong>Discard your changes?</strong><span></span><button type="button" id="dk">Keep editing</button><button type="button" class="pri danger" id="dd">Discard</button>';
+  bar.innerHTML=`<strong>${tx('Discard your changes?')}</strong><span></span><button type="button" id="dk">${tx('Keep editing')}</button><button type="button" class="pri danger" id="dd">${tx('Discard')}</button>`;
   btns.after(bar);
   $('#dk').onclick=()=>{bar.remove();btns.hidden=false};
   $('#dd').onclick=()=>d.close();

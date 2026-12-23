@@ -68,7 +68,7 @@ $('#main').onchange=e=>{const k=e.target.dataset.f;if(k&&e.target.value){sum[k]=
 $('#imp').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const r=JSON.parse(await f.text());if(!Array.isArray(r.tasks)||!Array.isArray(r.goals))throw 0;db=mergeInto(db,r);save();render()}
-  catch(err){toast('That file is not a Scheduler backup.')}
+  catch(err){toast(tx('That file is not a Scheduler backup.'))}
 };
 render();syncPrompt();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

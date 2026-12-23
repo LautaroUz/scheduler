@@ -3,15 +3,15 @@ const sel={kind:'',ids:new Set()};
 const HOLD=1000;
 const selBar=document.createElement('div');
 selBar.id='selbar';selBar.className='selbar';selBar.hidden=true;
-selBar.innerHTML='<span id="selcount"></span><button type="button" data-sel="all">Select all</button><button type="button" data-sel="start">Start</button><button type="button" class="pri" data-sel="done">Mark done</button><button type="button" data-sel="reopen">Mark open</button><button type="button" class="dangerbtn" data-sel="del">Delete</button><button type="button" class="selx" data-sel="x" aria-label="Cancel selection" data-hint="Cancel">✕</button>';
+selBar.innerHTML=`<span id="selcount"></span><button type="button" data-sel="all">${tx('Select all')}</button><button type="button" data-sel="start">${tx('Start')}</button><button type="button" class="pri" data-sel="done">${tx('Mark done')}</button><button type="button" data-sel="reopen">${tx('Mark open')}</button><button type="button" class="dangerbtn" data-sel="del">${tx('Delete')}</button><button type="button" class="selx" data-sel="x" aria-label="${tx('Cancel selection')}" data-hint="${tx('Cancel')}">✕</button>`;
 document.body.appendChild(selBar);
-const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+const plural=(n,w)=>tx(n===1?'{0} '+w:'{0} '+w+'s',n);
 function selUpdate(){
   const ok=sel.ids.size&&((sel.kind==='task'&&(view==='tasks'||view==='goals'))||(sel.kind==='goal'&&view==='goals'));
   if(!ok){sel.ids.clear();sel.kind=''}
   document.body.classList.toggle('selecting',!!sel.ids.size);
   selBar.hidden=!sel.ids.size;
-  $('#selcount').textContent=plural(sel.ids.size,sel.kind)+' selected';
+  $('#selcount').textContent=tx('{0} selected',plural(sel.ids.size,sel.kind));
   const total=[...document.querySelectorAll('.swipe[data-id]')].filter(w=>kindOf(w)===sel.kind).length;
   selBar.querySelector('[data-sel=all]').hidden=sel.ids.size>=total;
   selBar.querySelector('[data-sel=start]').hidden=sel.kind!=='task';
@@ -73,14 +73,14 @@ function askDelete(kind,ids,back){
   if(!items.length)return;
   const dlg=$('#dlg');if(dlg.open)dlg.close();
   const one=items.length===1,what=one?'“'+items[0].title+'”':plural(items.length,kind);
-  dlg.innerHTML=dlgForm(`Delete ${esc(what)}?`,`<p class="dtext">${kind==='goal'?'The goal will be removed. Its tasks stay, but no longer belong to a goal.':'This removes '+(one?'the task':'these tasks')+' from your list.'} You can undo it right afterwards.</p>`,'<span></span><button type="button" id="cx">Cancel</button><button type="button" class="pri danger" id="ok">Delete</button>');
+  dlg.innerHTML=dlgForm(esc(tx('Delete {0}?',what)),`<p class="dtext">${kind==='goal'?tx('The goal will be removed. Its tasks stay, but no longer belong to a goal.'):one?tx('This removes the task from your list.'):tx('This removes these tasks from your list.')} ${tx('You can undo it right afterwards.')}</p>`,`<span></span><button type="button" id="cx">${tx('Cancel')}</button><button type="button" class="pri danger" id="ok">${tx('Delete')}</button>`);
   dlg.showModal();
   $('#cx').onclick=()=>{dlg.close();if(back)back()};
   $('#ok').onclick=()=>{
     dlg.close();
     items.forEach(x=>{x.deleted=true;x.updatedAt=now()});
     sel.ids.clear();sel.kind='';save();render();
-    toast('Deleted '+(one?'“'+items[0].title+'”':plural(items.length,kind)),()=>{items.forEach(x=>{x.deleted=false;x.updatedAt=now()});save();render()});
+    toast(tx('Deleted {0}',one?'“'+items[0].title+'”':plural(items.length,kind)),()=>{items.forEach(x=>{x.deleted=false;x.updatedAt=now()});save();render()});
   };
 }
 
@@ -98,9 +98,9 @@ function bulkDone(kind,ids){
   }
   const skipped=targets.length-changed.length;
   gs.forEach(g=>{g.done=true;g.updatedAt=now()});
-  if(!changed.length&&!gs.length){toast(targets.length?'Blocked by requirements, nothing was marked done':'Nothing to mark done',()=>{});return}
+  if(!changed.length&&!gs.length){toast(targets.length?tx('Blocked by requirements, nothing was marked done'):tx('Nothing to mark done'),()=>{});return}
   sel.ids.clear();sel.kind='';save();render();
-  const msg=(kind==='goal'?plural(gs.length,'goal')+' marked done'+(changed.length?' · '+plural(changed.length,'task')+' completed':''):plural(changed.length,'task')+' marked done')+(skipped?', '+skipped+' blocked skipped':'');
+  const msg=(kind==='goal'?tx('{0} marked done',plural(gs.length,'goal'))+(changed.length?' · '+tx('{0} completed',plural(changed.length,'task')):''):tx('{0} marked done',plural(changed.length,'task')))+(skipped?', '+tx('{0} blocked skipped',skipped):'');
   toast(msg,()=>{
     changed.forEach(t=>{undoNext(t);t.status='open';t.doneAt='';t.updatedAt=now()});
     gs.forEach(g=>{g.done=false;g.updatedAt=now()});save();render();
@@ -113,9 +113,9 @@ function bulkOpen(kind,ids){
   const prev=ts.map(t=>{const nx=t.nextId&&db.tasks.find(x=>x.id===t.nextId);return{t,doneAt:t.doneAt,nextId:t.nextId,nx,wasLive:!!(nx&&!nx.deleted)}});
   ts.forEach(t=>{undoNext(t);t.status='open';t.doneAt='';t.updatedAt=now()});
   gs.forEach(g=>{g.done=false;g.updatedAt=now()});
-  if(!ts.length&&!gs.length){toast('Nothing to reopen',()=>{});return}
+  if(!ts.length&&!gs.length){toast(tx('Nothing to reopen'),()=>{});return}
   sel.ids.clear();sel.kind='';save();render();
-  toast((kind==='goal'?plural(gs.length,'goal')+' reopened'+(ts.length?' · '+plural(ts.length,'task')+' reopened':''):plural(ts.length,'task')+' reopened'),()=>{
+  toast((kind==='goal'?tx('{0} reopened',plural(gs.length,'goal'))+(ts.length?' · '+tx('{0} reopened',plural(ts.length,'task')):''):tx('{0} reopened',plural(ts.length,'task'))),()=>{
     prev.forEach(p=>{p.t.status='done';p.t.doneAt=p.doneAt;p.t.nextId=p.nextId;p.t.updatedAt=now();if(p.nx&&p.wasLive&&p.nx.deleted){p.nx.deleted=false;p.nx.updatedAt=now()}});
     gs.forEach(g=>{g.done=true;g.updatedAt=now()});save();render();
   });
@@ -125,8 +125,8 @@ function bulkOpen(kind,ids){
 function bulkStart(ids){
   const ts=ids.map(id=>db.tasks.find(t=>t.id===id)).filter(t=>t&&!t.deleted&&t.status!=='done'&&!t.startedAt);
   const ok=ts.filter(t=>!blockers(t).start.length),blocked=ts.length-ok.length;
-  if(!ok.length){toast(ts.length?'Blocked by requirements, nothing was started':'Nothing to start, they are already started',()=>{});return}
+  if(!ok.length){toast(ts.length?tx('Blocked by requirements, nothing was started'):tx('Nothing to start, they are already started'),()=>{});return}
   ok.forEach(t=>{t.startedAt=today();t.updatedAt=now()});
   sel.ids.clear();sel.kind='';save();render();
-  toast(plural(ok.length,'task')+' started'+(blocked?', '+blocked+' blocked skipped':''),()=>{ok.forEach(t=>{t.startedAt='';t.updatedAt=now()});save();render()});
+  toast(tx('{0} started',plural(ok.length,'task'))+(blocked?', '+tx('{0} blocked skipped',blocked):''),()=>{ok.forEach(t=>{t.startedAt='';t.updatedAt=now()});save();render()});
 }

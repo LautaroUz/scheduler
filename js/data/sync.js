@@ -4,19 +4,19 @@ const SCOPE='https://www.googleapis.com/auth/drive.appdata';
 const FILE_NAME='plan-data.json';
 let sessionSynced=false;
 let wasSynced=(()=>{try{return localStorage.getItem('plan.sync')==='1'}catch(e){return false}})();
-let token=null,tokenExp=0,tokenClient=null,pending=null,syncing=false,syncTimer=null,syncMsg='Not synced yet';
+let token=null,tokenExp=0,tokenClient=null,pending=null,syncing=false,syncTimer=null,syncMsg=tx('Not synced yet');
 function setSync(m){syncMsg=m;const el=$('#syncmsg');if(el)el.textContent=m}
 function hasToken(){return token&&Date.now()<tokenExp-60000}
 function getToken(){
   return new Promise((res,rej)=>{
     if(hasToken())return res(token);
-    if(!window.google||!google.accounts)return rej(new Error('Google script not loaded (offline?)'));
+    if(!window.google||!google.accounts)return rej(new Error(tx('Google script not loaded (offline?)')));
     if(!tokenClient)tokenClient=google.accounts.oauth2.initTokenClient({
       client_id:CLIENT_ID,scope:SCOPE,
       callback:r=>{const p=pending;pending=null;if(!p)return;
         if(r.error)p.rej(new Error(r.error));
         else{token=r.access_token;tokenExp=Date.now()+r.expires_in*1000;p.res(token)}},
-      error_callback:e=>{const p=pending;pending=null;if(p)p.rej(new Error(e.type||'sign-in cancelled'))}
+      error_callback:e=>{const p=pending;pending=null;if(p)p.rej(new Error(e.type||tx('sign-in cancelled')))}
     });
     pending={res,rej};
     tokenClient.requestAccessToken({prompt:''});
@@ -26,7 +26,7 @@ async function drive(path,opts={}){
   const t=await getToken();
   const r=await fetch('https://www.googleapis.com/'+path,{...opts,headers:{Authorization:'Bearer '+t,...(opts.headers||{})}});
   if(r.status===401)token=null;
-  if(!r.ok)throw new Error('Drive error '+r.status);
+  if(!r.ok)throw new Error(tx('Drive error {0}',r.status));
   return r;
 }
 async function findFile(){
@@ -41,7 +41,7 @@ async function createFile(data){
 }
 async function syncNow(){
   if(syncing)return;
-  syncing=true;setSync('Syncing…');
+  syncing=true;setSync(tx('Syncing…'));
   try{
     const id=await findFile();
     if(id){
@@ -53,8 +53,8 @@ async function syncNow(){
     else await createFile(db);
     sessionSynced=true;try{localStorage.setItem('plan.sync','1')}catch(e){}
     render();
-    setSync('Synced at '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
-  }catch(e){setSync('Sync failed: '+e.message)}
+    setSync(tx('Synced at {0}',new Date().toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'})));
+  }catch(e){setSync(tx('Sync failed: {0}',e.message))}
   finally{syncing=false}
 }
 function schedSync(){

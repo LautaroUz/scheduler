@@ -6,16 +6,16 @@ function openGoal(id){
   const T=tid=>db.tasks.find(t=>t.id===tid);
   const paint=()=>{
     $('#ct').textContent=linked.length||'';
-    $('#gl').innerHTML=linked.length?linked.map(tid=>{const t=T(tid);return`<div class="item" data-i="${tid}"><div class="ib">${esc(t.title)} <span class="dl">${fmt(t.deadline)}</span> <span class="tag">${t.status==='done'?'done':'open'}</span></div><button type="button" class="x" data-ux="${tid}" aria-label="Remove from goal">×</button></div>`}).join(''):'<p class="dl none">No tasks yet</p>';
+    $('#gl').innerHTML=linked.length?linked.map(tid=>{const t=T(tid);return`<div class="item" data-i="${tid}"><div class="ib">${esc(t.title)} <span class="dl">${fmt(t.deadline)}</span> <span class="tag">${t.status==='done'?tx('done'):tx('open')}</span></div><button type="button" class="x" data-ux="${tid}" aria-label="${tx('Remove from goal')}">×</button></div>`}).join(''):`<p class="dl none">${tx('No tasks yet')}</p>`;
     const c=live(db.tasks).filter(t=>!linked.includes(t.id)).sort((a,b)=>a.deadline.localeCompare(b.deadline));
-    $('#gc').innerHTML=c.map(t=>{const og=goalOf(t.goalId);return`<option value="${t.id}">${esc(t.title)} (${fmt(t.deadline)})${og&&t.goalId!==gid?' · in '+esc(og.title):''}</option>`}).join('');
+    $('#gc').innerHTML=c.map(t=>{const og=goalOf(t.goalId);return`<option value="${t.id}">${esc(t.title)} (${fmt(t.deadline)})${og&&t.goalId!==gid?' · '+esc(tx('in {0}',og.title)):''}</option>`}).join('');
     $('#ga').disabled=!c.length;
   };
-  $('#dlg').innerHTML=`<form method="dialog" id="f" class="split"><div class="dlg-body"><h2 class="dlg-title">${id?'Edit goal':'New goal'}</h2><p class="reqnote">${REQ} Required</p>
-  <label>Goal ${REQ}<input name="title" required value="${esc(x.title)}"></label>
-  <label>Year ${REQ}<input name="year" required inputmode="numeric" maxlength="4" pattern="20[0-9][0-9]|2100" title="A year between 2000 and 2100" autocomplete="off" value="${x.year}"></label>
-  ${dsecHead('t','Tasks','Add an existing task')}<div class="addbox" id="bt" inert><div class="abi"><label>Existing task<select id="gc"></select></label><button type="button" id="ga" class="soft">Add to goal</button></div></div><div class="slist" id="gl"></div></section>
-  </div><div class="btns">${id?'<button type="button" class="del" id="del">Delete</button>':''}<span></span><button type="button" id="cx">Cancel</button><button class="pri">Save goal</button></div></form>`;
+  $('#dlg').innerHTML=`<form method="dialog" id="f" class="split"><div class="dlg-body"><h2 class="dlg-title">${id?tx('Edit goal'):tx('New goal')}</h2><p class="reqnote">${REQ} ${tx('Required')}</p>
+  <label>${tx('Goal')} ${REQ}<input name="title" required value="${esc(x.title)}"></label>
+  <label>${tx('Year')} ${REQ}<input name="year" required inputmode="numeric" maxlength="4" pattern="20[0-9][0-9]|2100" title="${tx('A year between 2000 and 2100')}" autocomplete="off" value="${x.year}"></label>
+  ${dsecHead('t',tx('Tasks'),tx('Add an existing task'))}<div class="addbox" id="bt" inert><div class="abi"><label>${tx('Existing task')}<select id="gc"></select></label><button type="button" id="ga" class="soft">${tx('Add to goal')}</button></div></div><div class="slist" id="gl"></div></section>
+  </div><div class="btns">${id?`<button type="button" class="del" id="del">${tx('Delete')}</button>`:''}<span></span><button type="button" id="cx">${tx('Cancel')}</button><button class="pri">${tx('Save goal')}</button></div></form>`;
   $('#dlg').showModal();
   paint();wireBox('t');
   /* the year only accepts digits */
@@ -39,17 +39,17 @@ function openAddToGoal(gid){
   const g=db.goals.find(x=>x.id===gid);if(!g)return;
   const c=live(db.tasks).filter(t=>t.goalId!==gid).sort((a,b)=>a.deadline.localeCompare(b.deadline));
   const dlg=$('#dlg');
-  dlg.innerHTML=dlgForm(`Add a task to “${esc(g.title)}”`,`<button type="button" id="gn" class="pri wide">Create a new task</button>
-  <p class="or">or add one that already exists</p>
-  <label class="pick">Existing task<select id="gc" ${c.length?'':'disabled'}>${c.length?c.map(t=>{const og=goalOf(t.goalId);return`<option value="${t.id}">${esc(t.title)} (${fmt(t.deadline)})${og?' · in '+esc(og.title):''}</option>`}).join(''):'<option>No other tasks</option>'}</select></label>`,
-  `<button type="button" id="cx">Close</button><span></span><button type="button" class="pri" id="ga" ${c.length?'':'disabled'}>Add to goal</button>`);
+  dlg.innerHTML=dlgForm(esc(tx('Add a task to “{0}”',g.title)),`<button type="button" id="gn" class="pri wide">${tx('Create a new task')}</button>
+  <p class="or">${tx('or add one that already exists')}</p>
+  <label class="pick">${tx('Existing task')}<select id="gc" ${c.length?'':'disabled'}>${c.length?c.map(t=>{const og=goalOf(t.goalId);return`<option value="${t.id}">${esc(t.title)} (${fmt(t.deadline)})${og?' · '+esc(tx('in {0}',og.title)):''}</option>`}).join(''):`<option>${tx('No other tasks')}</option>`}</select></label>`,
+  `<button type="button" id="cx">${tx('Close')}</button><span></span><button type="button" class="pri" id="ga" ${c.length?'':'disabled'}>${tx('Add to goal')}</button>`);
   dlg.showModal();
   $('#cx').onclick=()=>dlg.close();
   $('#ga').onclick=()=>{
     const t=db.tasks.find(x=>x.id===$('#gc').value);if(!t)return;
     const prev=t.goalId;dlg.close();
     t.goalId=gid;t.updatedAt=now();save();render();
-    toast('Added “'+t.title+'” to the goal',()=>{t.goalId=prev;t.updatedAt=now();save();render()});
+    toast(tx('Added “{0}” to the goal',t.title),()=>{t.goalId=prev;t.updatedAt=now();save();render()});
   };
   $('#gn').onclick=()=>{dlg.close();openTask(null,{goalId:gid})};
 }
