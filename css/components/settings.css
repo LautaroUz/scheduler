@@ -18,3 +18,11 @@
 #menuback{position:fixed;inset:0;z-index:99;background:rgba(20,10,40,.35)}
 #menuback[hidden],.menu[hidden]{display:none}
 html:has(#menu:not([hidden])){overflow:hidden}
+.mn-stat{display:flex;align-items:center;gap:.5rem;margin:.5rem 0 0;font-size:.8rem;color:var(--text-muted)}
+.mn-stat i{flex:none;width:.55rem;height:.55rem;border-radius:50%;background:var(--neutral)}
+.mn-stat.ok i{background:var(--success)}
+.mn-stat.bad{color:var(--danger)}
+.mn-stat.bad i{background:var(--danger)}
+.mn-stat.busy i{background:var(--accent);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.mn-note a{color:var(--accent)}

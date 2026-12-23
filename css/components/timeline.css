@@ -70,7 +70,15 @@
 .toast[hidden]{display:none}
 .toast button{flex:none;border:0;border-radius:var(--radius-pill);background:var(--accent);color:var(--accent-ink);padding:.35rem 1rem;font-weight:600}
 @keyframes toast-in{from{opacity:0;transform:translateX(-50%) translateY(.8rem)}}
-@media (max-width:760px){.toast{bottom:5rem}}
+@media (max-width:760px){
+  .toast{top:calc(.7rem + env(safe-area-inset-top));bottom:auto;left:.8rem;right:.8rem;transform:none;max-width:none;width:auto;border-radius:var(--radius);padding:.65rem .7rem .65rem 1rem;animation-name:toast-in-top}
+  .toast span{flex:1;min-width:0}
+  .toast.out{transform:translateY(-.6rem)}
+  .toast.bot{top:auto;bottom:calc(5rem + env(safe-area-inset-bottom));animation-name:toast-in-bot}
+  .toast.bot.out{transform:translateY(.6rem)}
+}
+@keyframes toast-in-top{from{opacity:0;transform:translateY(-.8rem)}}
+@keyframes toast-in-bot{from{opacity:0;transform:translateY(.8rem)}}
 
 /* Hover hint for icon-only buttons */
 .htip{position:fixed;z-index:40;padding:.3rem .65rem;border-radius:var(--radius-sm);background:var(--text);color:var(--bg);font-size:.8rem;pointer-events:none;box-shadow:0 6px 16px rgba(0,0,0,.2)}
@@ -103,8 +111,10 @@
   .tl-opts .seg button{flex:1 1 0;min-width:0;padding:.4rem .2rem}
   .tl-opts .tgls,.tl-opts .tl-edit{display:contents}
   .tgl{flex-direction:column;justify-content:center;gap:.3rem;height:auto;min-height:var(--ctl);padding:.5rem .3rem;font-size:.75rem;line-height:1.15;text-align:center;white-space:normal}
-  .tlnav{position:fixed;z-index:12;left:1rem;bottom:calc(4.8rem + env(safe-area-inset-bottom));display:flex;gap:.1rem;padding:.25rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-pill);box-shadow:0 6px 18px rgba(30,15,60,.2)}
-  .tlnav button{border:0;padding:.35rem .85rem}
+  .tlnav{position:fixed;z-index:12;left:1rem;bottom:calc(4.8rem + env(safe-area-inset-bottom));display:flex;gap:0;padding:0;overflow:hidden;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-pill);box-shadow:0 6px 18px rgba(30,15,60,.2)}
+  .tlnav button{border:0;border-radius:0;padding:.5rem .95rem;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;outline:none}
+  .tlnav button+button{border-left:1px solid var(--border)}
+  .tlnav button:active{background:var(--accent-soft)}
   .selecting .tlnav{display:none}
 }
 @media (max-width:340px){

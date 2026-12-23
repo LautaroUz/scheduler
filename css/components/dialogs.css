@@ -1,5 +1,5 @@
 /* Dialogs: centred card on desktop, bottom sheet on phones */
-dialog{width:min(32rem,94vw);max-height:90vh;overflow:auto;padding:0;border:0;border-radius:calc(var(--radius) + 8px);background:var(--surface);color:var(--text);box-shadow:0 20px 50px rgba(30,15,60,.25)}
+dialog{width:min(32rem,94vw);max-height:90vh;max-height:90dvh;overflow:auto;padding:0;border:0;border-radius:calc(var(--radius) + 8px);background:var(--surface);color:var(--text);box-shadow:0 20px 50px rgba(30,15,60,.25)}
 dialog::backdrop{background:rgba(25,15,40,.5);backdrop-filter:blur(3px)}
 @media (prefers-reduced-motion:no-preference){
   dialog[open]{animation:dlg-in .18s ease-out}
@@ -70,3 +70,11 @@ form.split .btns{position:static;flex:none;margin:0;padding:.9rem 1.4rem 1rem;bo
 .lang.on{border-color:var(--accent);background:var(--accent-soft);color:var(--on-accent-soft);font-weight:600}
 .lang em{font-style:normal;font-size:.78rem;font-weight:400;color:var(--text-muted)}
 .lang .flag{font-style:normal;font-size:1.3rem;margin-right:.6rem;vertical-align:-.1em}
+.cf{margin:.9rem 0 0;padding:.5rem .7rem .6rem;border:1px solid var(--border);border-radius:var(--radius-sm)}
+.cf legend{padding:0 .4rem;font-weight:600;max-width:100%;overflow-wrap:anywhere}
+.cfo{display:flex;align-items:flex-start;gap:.6rem;padding:.4rem .2rem;cursor:pointer}
+.cfo input{flex:none;width:auto;margin:.25rem 0 0;accent-color:var(--accent)}
+.cfo span{display:grid;flex:1;gap:.05rem;min-width:0}
+.cfo em{font-style:normal;font-size:.8rem;color:var(--text-muted)}
+.cfo small{font-size:.85rem;font-weight:400;color:var(--text);overflow-wrap:anywhere}
+.cfo em{font-weight:400}

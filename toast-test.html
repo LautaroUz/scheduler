@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toast test · Scheduler</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/accents.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components/timeline.css">
+<style>
+body{margin:0;padding:1.2rem;background:var(--bg);color:var(--text);font-family:var(--font-body)}
+h1{margin:0 0 1rem;font-family:var(--font-display)}
+.g{display:grid;gap:.6rem;max-width:26rem}
+.note{margin-top:1.2rem;font-size:.85rem;color:var(--text-muted)}
+</style>
+</head>
+<body>
+<!-- Look-and-feel playground for the toast. Not part of the app (not cached by the service worker). -->
+<h1>Toast test</h1>
+<div class="g">
+<button id="a">Short message</button>
+<button id="b">Message with Undo</button>
+<button id="c">Long message with Undo</button>
+<button id="d">Update available (custom button)</button>
+<button id="e">Two toasts in a row</button>
+<button id="p">Phone position: top (tap to switch)</button>
+<button id="t">Theme: auto (tap to switch)</button>
+</div>
+<p class="note">On screens up to 760px wide the toast spans the width; "top" keeps it clear of the buttons, tab bar and selection bar at the bottom.</p>
+<script src="js/i18n.js"></script>
+<script src="js/lang/es.js"></script>
+<script>const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));</script>
+<script>
+/* Only the toast function from ui.js, so this page stays independent of the app */
+fetch('js/ui.js').then(r=>r.text()).then(src=>{const m=src.match(/let toastT=0;\nfunction toast[\s\S]*?\n}\n/);(0,eval)(m[0]);go()});
+function go(){
+  const on=(id,f)=>$('#'+id).onclick=f;
+  on('a',()=>toast('Connected to Google Drive'));
+  on('b',()=>toast('Deleted 3 tasks',()=>{}));
+  on('c',()=>toast('Deleted 12 tasks and 4 goals, including everything linked to them',()=>{}));
+  on('d',()=>toast('A new version is available',()=>{},'Update',10000));
+  on('e',()=>{toast('First message');setTimeout(()=>toast('Second message',()=>{}),900)});
+  let bot=false;on('p',()=>{bot=!bot;$('#p').textContent='Phone position: '+(bot?'bottom':'top')+' (tap to switch)';const t=$('#toast');if(t)t.classList.toggle('bot',bot);window.__bot=bot});
+  const tg=['auto','light','dark'];let i=0;on('t',()=>{i=(i+1)%3;$('#t').textContent='Theme: '+tg[i]+' (tap to switch)';tg[i]==='auto'?document.documentElement.removeAttribute('data-theme'):document.documentElement.setAttribute('data-theme',tg[i])});
+  new MutationObserver(()=>{const t=$('#toast');if(t&&window.__bot)t.classList.add('bot')}).observe(document.body,{childList:true,subtree:true,attributes:true});
+}
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-const CACHE = 'plan-v59';
+const CACHE = 'plan-v61';
 const FILES = [
   './',
   './index.html',
@@ -48,13 +48,15 @@ const FILES = [
   './css/accents.css',
   './css/components/segmented.css',
   './css/components/settings.css',
+  './js/components/conflicts.js',
   './js/components/settings.js',
   './icon-maskable-512.png'
 ];
 self.addEventListener('install', e => {
+  // No skipWaiting here: a new version waits until the app asks for it (the "Update" toast / settings button).
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
-  self.skipWaiting();
 });
+self.addEventListener('message', e => { if (e.data === 'skip') self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));
   self.clients.claim();

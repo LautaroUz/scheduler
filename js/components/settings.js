@@ -15,9 +15,10 @@ function paintMenu(){
   $('#menu').innerHTML=`
   <div class="mn-sec"><div class="mn-lbl">${tx('Theme')}</div><div class="seg">${Object.keys(THEME_LABEL).map(k=>`<button data-set="theme" data-v="${k}" class="${th===k?'on':''}" aria-pressed="${th===k}">${tx(THEME_LABEL[k])}</button>`).join('')}</div></div>
   <div class="mn-sec"><div class="mn-lbl">${tx('Colour')}</div><div class="sw">${Object.entries(ACCENTS).map(([k,c])=>`<button data-set="accent" data-v="${k}" style="background:${c}" aria-label="${tx(k)}" title="${tx(k)}" aria-pressed="${a===k}"></button>`).join('')}</div></div>
-  <div class="mn-sec"><div class="mn-lbl">Google Drive</div><p class="mn-txt">${hasSession()?tx('Connected.'):linked?tx('Signed in before. Reconnect to keep syncing.'):tx('Not connected. Sync your data across devices.')}</p>${hasSession()?`<button class="pri" data-set="sync">${tx('Sync now')}</button>`:`<button class="pri" data-set="connect">${linked?tx('Reconnect Google account'):tx('Connect Google account')}</button>`}<p class="mn-note" id="syncmsg">${esc(syncMsg)}</p>${linked?`<button data-set="disconnect">${tx('Disconnect Google account')}</button><p class="mn-note">${tx('Signs out and revokes the app’s access to your Drive on all your devices. Your synced data stays in Drive.')}</p>`:''}</div>
+  <div class="mn-sec"><div class="mn-lbl">Google Drive</div><p class="mn-txt">${hasSession()?tx('Connected.'):linked?tx('Signed in before. Reconnect to keep syncing.'):tx('Not connected. Sync your data across devices.')}</p>${hasSession()?`<button class="pri" data-set="sync">${tx('Sync now')}</button>`:`<button class="pri" data-set="connect">${linked?tx('Reconnect Google account'):tx('Connect Google account')}</button>`}<p class="mn-stat ${syncKind}"><i></i><span id="syncmsg">${esc(syncMsg)}</span></p>${linked?`<button data-set="disconnect">${tx('Disconnect Google account')}</button><p class="mn-note">${tx('Signs out of Google on this device only. Your synced data stays in Drive and your other devices stay connected.')}</p>`:''}</div>
   <div class="mn-sec"><div class="mn-lbl">${tx('Language')}</div><button data-set="lang" class="langbtn">${FLAGS[lang]} ${LANGS[lang]}</button></div>
-  <div class="mn-sec"><div class="mn-lbl">${tx('Data')}</div><button data-set="export">${tx('Export backup')}</button><button data-set="import">${tx('Import backup')}</button><button class="del" data-set="wipe">${tx('Delete all data…')}</button><p class="mn-note"><a href="privacy.html" target="_blank" rel="noopener">${tx('Privacy policy')}</a></p></div>`;
+  <div class="mn-sec"><div class="mn-lbl">${tx('Data')}</div><button data-set="export">${tx('Export backup')}</button><button data-set="import">${tx('Import backup')}</button><button class="del" data-set="wipe">${tx('Delete all data…')}</button><p class="mn-note"><a href="privacy.html" target="_blank" rel="noopener">${tx('Privacy policy')}</a></p></div>
+  <div class="mn-sec"><div class="mn-lbl">${tx('App')}</div>${swWait?`<p class="mn-txt">${tx('A new version is available')}</p><button class="pri" data-set="update">${tx('Update now')}</button>`:`<button data-set="checkupd">${tx('Check for updates')}</button>`}</div>`;
 }
 function disconnectGoogle(){
   logoutGoogle();wasSynced=false;sessionSynced=false;
@@ -27,7 +28,7 @@ function disconnectGoogle(){
 function confirmWipe(){
   const linked=wasSynced||hasSession();
   $('#dlg').innerHTML=dlgForm(tx('Delete all data?'),`<p class="dtext">${tx('Every task, goal and note on this device will be permanently removed. This can’t be undone.')}</p>
-  ${linked?`<label class="chk"><input type="checkbox" id="wd"><span>${tx('Also delete the synced copy in Google Drive. Otherwise your next sync would bring everything back.')}</span></label>`:''}<p class="hint bad" id="werr" hidden></p>`,`<span></span><button type="button" id="cx">${tx('Cancel')}</button><button type="button" class="pri danger" id="ok">${tx('Delete everything')}</button>`);
+  ${linked?`<label class="chk"><input type="checkbox" id="wd"><span>${tx('Also delete the synced copy in Google Drive. Otherwise your next sync would bring everything back.')}</span></label><label class="chk"><input type="checkbox" id="wa"><span>${tx('Also sign out all your devices. This revokes the app’s access to your Drive everywhere.')}</span></label>`:''}<p class="hint bad" id="werr" hidden></p>`,`<span></span><button type="button" id="cx">${tx('Cancel')}</button><button type="button" class="pri danger" id="ok">${tx('Delete everything')}</button>`);
   $('#dlg').showModal();
   $('#cx').onclick=()=>$('#dlg').close();
   $('#ok').onclick=async()=>{
@@ -37,6 +38,7 @@ function confirmWipe(){
       try{const id=await findFile();if(id)await drive('drive/v3/files/'+id,{method:'DELETE'})}
       catch(e){$('#werr').textContent=tx('Could not delete the Drive copy ({0}). Nothing was deleted.',e.message);$('#werr').hidden=false;$('#ok').disabled=false;return}
     }
+    if($('#wa')&&$('#wa').checked){await logoutGoogle(true);wasSynced=false;sessionSynced=false;try{localStorage.removeItem('plan.sync');localStorage.removeItem('plan.lastsync')}catch(e){}setSync(tx('Disconnected from Google'))}
     db.tasks=[];db.goals=[];db.notes=[];save(true);render();$('#dlg').close();
   };
 }
@@ -58,6 +60,8 @@ menu.onclick=e=>{
   else if(k==='connect'){b.disabled=true;login()}
   else if(k==='disconnect'){disconnectGoogle();paintMenu()}
   else if(k==='lang'){openMenu(false);openLanguage()}
+  else if(k==='update')applyUpdate();
+  else if(k==='checkupd'){b.disabled=true;checkUpdate().finally(()=>{if(!menu.hidden)paintMenu()})}
   else if(k==='wipe'){openMenu(false);confirmWipe()}
 };
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyAppearance);

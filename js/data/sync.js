@@ -6,8 +6,11 @@ const WORKER_URL='https://scheduler-auth.lautarouzeltinger.workers.dev'; // the 
 const REDIRECT_URI=location.origin+location.pathname.replace(/[^/]*$/,''); // must be an authorised redirect URI in Google Cloud
 let sessionSynced=false;
 let wasSynced=(()=>{try{return localStorage.getItem('plan.sync')==='1'}catch(e){return false}})();
-let token=null,tokenExp=0,refreshing=null,syncing=false,syncTimer=null,syncMsg=tx('Not synced yet');
-function setSync(m){syncMsg=m;const el=$('#syncmsg');if(el)el.textContent=m}
+let token=null,tokenExp=0,refreshing=null,syncing=false,syncTimer=null,conflictSnooze=false;
+const lastSync=()=>{try{return localStorage.getItem('plan.lastsync')||''}catch(e){return ''}};
+function whenStr(iso){const d=new Date(iso),t=d.toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'});return d.toDateString()===new Date().toDateString()?t:d.toLocaleDateString(lang,{day:'numeric',month:'short'})+', '+t}
+let syncMsg=lastSync()?tx('Last synced {0}',whenStr(lastSync())):tx('Not synced yet'),syncKind='';
+function setSync(m,kind=''){syncMsg=m;syncKind=kind;const el=$('#syncmsg');if(el){el.textContent=m;el.parentNode.className='mn-stat '+kind}}
 const getSession=()=>{try{return localStorage.getItem('plan.session')}catch(e){return null}};
 const hasSession=()=>!!getSession();
 const hasToken=()=>token&&Date.now()<tokenExp-60000;
@@ -66,36 +69,49 @@ async function createFile(data){
   const body=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:FILE_NAME,parents:['appDataFolder']})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(data)}\r\n--${b}--`;
   await drive('upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body});
 }
-async function syncNow(){
+async function syncNow(auto){
   if(syncing)return;
-  syncing=true;setSync(tx('Syncing…'));
+  if(!navigator.onLine){setSync(tx('Offline. Will sync when you’re back online'),'bad');return}
+  syncing=true;setSync(tx('Syncing…'),'busy');
+  const started=now();
   try{
     const id=await findFile();
     if(id){
       const remote=await(await drive(`drive/v3/files/${id}?alt=media`)).json();
-      if(Array.isArray(remote.tasks)&&Array.isArray(remote.goals))db=mergeInto(db,remote);
+      if(Array.isArray(remote.tasks)&&Array.isArray(remote.goals)){
+        const cf=syncConflicts(db,remote,lastSync());
+        if(cf.length){
+          if((auto&&conflictSnooze)||$('#dlg').open){setSync(tx('Sync paused: conflicts need a decision. Use Sync now.'),'bad');return}
+          const pick=await askConflicts(cf);
+          if(!pick){conflictSnooze=true;setSync(tx('Sync paused: conflicts need a decision. Use Sync now.'),'bad');return}
+          conflictSnooze=false;resolveConflicts(cf,pick);
+        }
+        db=mergeInto(db,remote);
+      }
     }
     save(true);
     if(id)await drive(`upload/drive/v3/files/${id}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(db)});
     else await createFile(db);
-    sessionSynced=true;try{localStorage.setItem('plan.sync','1')}catch(e){}
+    sessionSynced=true;try{localStorage.setItem('plan.sync','1');localStorage.setItem('plan.lastsync',started)}catch(e){}
     render();
-    setSync(tx('Synced at {0}',new Date().toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'})));
-  }catch(e){setSync(tx('Sync failed: {0}',e.message))}
+    setSync(tx('Synced at {0}',new Date().toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit'})),'ok');
+  }catch(e){setSync(navigator.onLine?tx('Sync failed: {0}',e.message):tx('Offline. Will sync when you’re back online'),'bad')}
   finally{syncing=false}
 }
 function schedSync(){
   if(!hasSession())return;
   clearTimeout(syncTimer);
-  syncTimer=setTimeout(syncNow,3000);
+  syncTimer=setTimeout(()=>syncNow(true),3000);
 }
+addEventListener('online',()=>{if(hasSession())syncNow(true)});
 /* Start-up: finish a login that just came back from Google, then sync silently if connected */
 async function startSync(){
   try{if(await finishLogin())toast(tx('Connected to Google Drive'))}catch(e){toast(e.message)}
   if(hasSession())syncNow();
 }
-async function logoutGoogle(){
+/* Signs this device out; with revoke=true the Worker also revokes the Google grant, which signs out every device */
+async function logoutGoogle(revoke){
   const session=getSession();
   localStorage.removeItem('plan.session');token=null;tokenExp=0;
-  if(session)await callWorker('/logout',{session}).catch(()=>{});
+  if(session&&revoke)await callWorker('/logout',{session}).catch(()=>{});
 }

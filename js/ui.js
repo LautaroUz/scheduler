@@ -28,12 +28,12 @@ const noteLine=n=>`<div class="nl"><span class="dl">${fmtY(n.date)}</span> <span
 
 /* Undo toast shared by timeline drags, deletes and bulk actions */
 let toastT=0;
-function toast(msg,undo){
+function toast(msg,undo,label,ms){
   let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}
-  t.innerHTML=`<span>${esc(msg)}</span>${undo?`<button type="button">${tx('Undo')}</button>`:''}`;t.hidden=false;t.classList.remove('out');
+  t.innerHTML=`<span>${esc(msg)}</span>${undo?`<button type="button">${esc(label||tx('Undo'))}</button>`:''}`;t.hidden=false;t.classList.remove('out');
   const hide=()=>{clearTimeout(toastT);t.classList.add('out');toastT=setTimeout(()=>{t.hidden=true},220)};
   if(undo)t.querySelector('button').onclick=()=>{undo();hide()};
-  clearTimeout(toastT);toastT=setTimeout(hide,undo?5000:3000);
+  clearTimeout(toastT);toastT=setTimeout(hide,ms||(undo?5000:3000));
 }
 
 /* Every dialog closes when you click or tap outside its card, press Escape, or use Cancel.
@@ -57,7 +57,14 @@ function closeDlg(){
   d.addEventListener('pointerdown',e=>{down=e.target===d&&outside(e)});
   d.addEventListener('click',e=>{if(down&&e.target===d&&outside(e))closeDlg();down=false});
   d.addEventListener('cancel',e=>{e.preventDefault();closeDlg()});
-  d.addEventListener('close',()=>{dlgDirty=null});
+  d.addEventListener('close',()=>{dlgDirty=null;d.style.cssText=''});
+  /* On-screen keyboard: keep the dialog inside the visible area so its body can be scrolled without closing the keyboard */
+  const vv=window.visualViewport,fit=()=>{
+    if(!vv||!d.open)return;
+    if(vv.scale>1.01||vv.height>=innerHeight-1){d.style.cssText='';return}
+    d.style.top=vv.offsetTop+'px';d.style.bottom=Math.max(0,innerHeight-vv.offsetTop-vv.height)+'px';d.style.maxHeight=Math.max(200,vv.height-16)+'px';
+  };
+  if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
 })();
 
 /* Uniform small dialog: title and body scroll above a footer strip (same look as the task and goal dialogs) */

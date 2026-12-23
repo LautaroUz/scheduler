@@ -71,5 +71,20 @@ $('#imp').onchange=async e=>{
   catch(err){toast(tx('That file is not a Scheduler backup.'))}
 };
 render();startSync();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&hasSession())syncNow()});
+/* App updates: a new service worker waits until the user taps Update (toast or settings) */
+let swReg=null,swWait=null;
+function upReady(w){swWait=w;toast(tx('A new version is available'),applyUpdate,tx('Update'),12000);if(!$('#menu').hidden)paintMenu()}
+function applyUpdate(){if(!swWait)return;navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});swWait.postMessage('skip')}
+function watchUpdate(w){w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)upReady(w)})}
+async function checkUpdate(){
+  if(!swReg)return toast(tx('Updates are not available here'));
+  try{await swReg.update()}catch(e){return toast(tx('Could not check for updates'))}
+  if(swReg.waiting)return upReady(swReg.waiting);
+  if(swReg.installing){const w=swReg.installing;await new Promise(r=>w.addEventListener('statechange',()=>{if(w.state!=='installing')r()}));if(swReg.waiting)return upReady(swReg.waiting)}
+  toast(tx('You’re up to date'));
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{
+  swReg=r;if(r.waiting&&navigator.serviceWorker.controller)upReady(r.waiting);
+  r.addEventListener('updatefound',()=>watchUpdate(r.installing));
+}).catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(hasSession())syncNow(true);if(swReg)swReg.update().catch(()=>{})});
