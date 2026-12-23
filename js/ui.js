@@ -9,7 +9,9 @@ const noteLine=n=>`<div class="nl"><span class="dl">${fmtY(n.date)}</span> <span
   const h=document.createElement('div');h.className='htip';h.hidden=true;document.body.appendChild(h);
   let timer=0,cur=null;
   const hide=()=>{clearTimeout(timer);cur=null;h.hidden=true};
+  let touchT=0;document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')touchT=Date.now()},true);
   document.addEventListener('mouseover',e=>{
+    if(matchMedia('(hover:none)').matches||Date.now()-touchT<1000)return;
     const el=e.target.closest&&e.target.closest('[data-hint]');
     if(el===cur)return;
     hide();if(!el)return;cur=el;

@@ -1,7 +1,7 @@
 /* Page outline: edge button + side panel listing the sections of the current tab (like a doc's index); click to jump, follows the scroll */
 const OLI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h2M9 6h11M4 12h2M9 12h11M4 18h2M9 18h11"/></svg>';
 const olEl=document.createElement('div');
-olEl.innerHTML=`<button type="button" id="olbtn" class="olbtn" aria-label="Page outline" data-hint="Page outline (O)" aria-keyshortcuts="O" aria-controls="outline" aria-expanded="false">${OLI}</button><aside id="outline" class="outline" aria-label="Page outline"><span class="brand olbrand" aria-hidden="true">Scheduler</span><h2>On this page</h2><div class="olacts" id="olacts" hidden><button type="button" data-ol="1">Expand all</button><button type="button" data-ol="0">Collapse all</button></div><div id="olist"></div></aside>`;
+olEl.innerHTML=`<button type="button" id="olbtn" class="olbtn" aria-label="Page outline" data-hint="Page outline (O)" aria-keyshortcuts="O" aria-controls="outline" aria-expanded="false">${OLI}</button><aside id="outline" class="outline" aria-label="Page outline"><button type="button" class="olclose" id="olclose" aria-label="Close outline">&times;</button><span class="brand olbrand" aria-hidden="true">Scheduler</span><h2>On this page</h2><div class="olacts" id="olacts" hidden><button type="button" data-ol="1">Expand all</button><button type="button" data-ol="0">Collapse all</button></div><div id="olist"></div></aside>`;
 document.body.append(...olEl.children);
 function olItems(){
   const out=[];
@@ -11,14 +11,15 @@ function olItems(){
   });
   return out;
 }
-const olOn=()=>pref('outline','0')==='1';
+const olMob=()=>matchMedia('(max-width:760px)').matches;let olM=false;
+const olOn=()=>olMob()?olM:pref('outline','0')==='1';
 let olSig='',olRaf=0;
 function olBuild(){
   olRaf=0;
   const items=view==='timeline'?[]:olItems(),sig=view+JSON.stringify(items.map(i=>[i.label,i.count,i.shut,i.lvl]));
   const on=olOn()&&items.length;
   $('#olbtn').hidden=!items.length;$('#olbtn').setAttribute('aria-expanded',String(!!on));
-  document.documentElement.style.setProperty('--abh',document.querySelector('.appbar').offsetHeight+'px');document.body.classList.toggle('ol-open',!!on);
+  document.documentElement.style.setProperty('--abh',document.querySelector('.appbar').offsetHeight+'px');document.body.classList.toggle('ol-open',!!on&&!olMob());document.documentElement.classList.toggle('ol-lock',!!on&&olMob());
   $('#outline').classList.toggle('open',!!on);$('#olbtn').classList.toggle('on',!!on);
   $('#olacts').hidden=!(on&&items.some(i=>view==='goals'?i.lvl:i.el.querySelector('.sec-btn')));
   if(sig!==olSig){olSig=sig;$('#olist').innerHTML=items.map((i,k)=>`<button type="button" class="ol l${i.lvl}${i.shut?' shut':''}" data-i="${k}"><span>${esc(i.label)}</span>${i.count?`<em>${esc(i.count)}</em>`:''}</button>`).join('')}
@@ -35,11 +36,16 @@ function olSpy(){
 const olQueue=()=>{if(!olRaf)olRaf=requestAnimationFrame(olBuild)};
 new MutationObserver(olQueue).observe($('#main'),{childList:true,subtree:true});
 addEventListener('scroll',()=>{if(olOn())requestAnimationFrame(olSpy)},{passive:true});
-$('#olbtn').onclick=()=>{setPref('outline',olOn()?'0':'1');olBuild()};
+const olToggle=()=>{if(olMob())olM=!olM;else setPref('outline',olOn()?'0':'1');olBuild()};
+$('#olbtn').onclick=olToggle;
+$('#olclose').onclick=()=>{olM=false;olBuild()};
+matchMedia('(max-width:760px)').addEventListener('change',()=>{olM=false;olBuild()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&olM&&olMob()){olM=false;olBuild()}});
 $('#olist').onclick=e=>{
   const b=e.target.closest('.ol');if(!b)return;
   const k=+b.dataset.i;let it=olItems()[k];if(!it)return;
   const tg=it.el.querySelector('.sec-btn[aria-expanded=false]');
+  if(olMob()){olM=false;olBuild()}
   if(tg){tg.click();it=olItems()[k]||it}
   it.el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
   it.el.classList.remove('olflash');void it.el.offsetWidth;it.el.classList.add('olflash');
@@ -56,5 +62,5 @@ $('#olacts').onclick=e=>{
 addEventListener('keydown',e=>{
   if(e.key.toLowerCase()!=='o'||e.ctrlKey||e.metaKey||e.altKey||e.repeat||$('#dlg').open||$('#olbtn').hidden)return;
   const t=e.target;if(t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;
-  e.preventDefault();$('#olbtn').click();
+  e.preventDefault();olToggle();
 });

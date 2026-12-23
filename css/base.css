@@ -22,3 +22,5 @@ main{max-width:1040px;margin:0 auto;padding:.5rem 1rem 6rem}
 html{scrollbar-gutter:stable}
 html:has(dialog[open]){overflow:hidden}
 dialog{overscroll-behavior:contain}
+main:has(.fabs){padding-bottom:9.5rem}
+@media (max-width:760px){main{padding-bottom:calc(11.5rem + env(safe-area-inset-bottom))}main:has(.fabs){padding-bottom:calc(15.5rem + env(safe-area-inset-bottom))}}

@@ -1,4 +1,4 @@
 /* Segmented control (Month / Year / Custom, theme choice) */
 .seg{display:inline-flex;gap:.15rem;padding:.2rem;border-radius:var(--radius-pill);background:var(--surface-2)}
-.seg button{padding:.35rem 1rem;border:0}
+.seg button{padding:.35rem 1rem;border:0;text-align:center}
 .seg button.on{background:var(--accent);color:var(--accent-ink)}

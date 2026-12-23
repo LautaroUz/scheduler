@@ -14,7 +14,6 @@
 @media (prefers-reduced-motion:reduce){.goal .chev,.goal.snap{transition:none}}
 .goal.complete .dl{color:var(--success)}
 .goal.complete .c-goal{background:var(--success)}
-.goal.plain{cursor:default}.goal.plain:hover{border-color:var(--border)}
 
 .sec-year{margin-top:1.8rem;font-size:1.1rem;font-weight:700;color:var(--text);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.3em}
 .goal .top .dl{margin-left:auto}
@@ -26,3 +25,7 @@
 .addrow:hover{border-color:var(--accent);color:var(--accent)}
 .addrow svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .selecting .addrow{display:none}
+.row .rgrip{margin:0 -.4rem 0 -.8rem;align-self:center;width:1.2rem}
+.swipe.lift{position:relative;z-index:3}
+.swipe.lift .row{background:var(--accent-soft);box-shadow:0 8px 20px rgba(30,15,60,.25)}
+.swipe.lift .rgrip{cursor:grabbing}

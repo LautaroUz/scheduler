@@ -84,7 +84,7 @@
 /* Option row: segmented control and switches share one height */
 .tl-opts{--ctl:2.6rem}
 .tl-opts .seg{height:var(--ctl);align-items:stretch}
-.tl-opts .seg button{display:flex;align-items:center}
+.tl-opts .seg button{display:flex;align-items:center;justify-content:center}
 .tgls{display:flex;gap:.5rem}
 .tgl{display:inline-flex;align-items:center;gap:.6rem;height:var(--ctl);padding:0 1rem 0 .8rem;background:var(--surface);white-space:nowrap}
 .tgl .knob{position:relative;flex:none;width:2.2rem;height:1.25rem;border-radius:var(--radius-pill);background:var(--neutral);transition:background .15s}
@@ -92,3 +92,20 @@
 .tgl[aria-checked="true"] .knob{background:var(--accent)}
 .tgl[aria-checked="true"] .knob i{transform:translateX(.95rem);background:var(--accent-ink)}
 @media (prefers-reduced-motion:reduce){.tgl .knob,.tgl .knob i{transition:none}}
+
+.otch{display:none}
+@media (hover:none){.ohov{display:none}.otch{display:inline}}
+@media (max-width:760px){
+  .tl-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+  .tl-opts .seg{grid-column:1/-1;display:flex}
+  .tl-opts .seg button{flex:1 1 0;min-width:0;padding:.4rem .2rem}
+  .tl-opts .tgls,.tl-opts .tl-edit{display:contents}
+  .tgl{flex-direction:column;justify-content:center;gap:.3rem;height:auto;min-height:var(--ctl);padding:.5rem .3rem;font-size:.75rem;line-height:1.15;text-align:center;white-space:normal}
+  .tlnav{position:fixed;z-index:12;left:1rem;bottom:calc(4.8rem + env(safe-area-inset-bottom));display:flex;gap:.1rem;padding:.25rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-pill);box-shadow:0 6px 18px rgba(30,15,60,.2)}
+  .tlnav button{border:0;padding:.35rem .85rem}
+  .selecting .tlnav{display:none}
+}
+@media (max-width:340px){
+  .tl-opts{grid-template-columns:1fr}
+  .tgl{flex-direction:row;justify-content:flex-start;padding:0 1rem 0 .8rem;font-size:inherit;text-align:left;white-space:nowrap}
+}

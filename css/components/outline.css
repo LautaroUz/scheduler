@@ -27,6 +27,20 @@ body.ol-open main{margin-left:max(calc(var(--olw) + .5rem),calc((100% - 1040px)/
 main h2.sec,main .gwrap{scroll-margin-top:4.6rem}
 @keyframes olflash{0%,60%{background:var(--accent-soft)}100%{background:transparent}}
 .olflash{animation:olflash 1.4s ease-out;border-radius:var(--radius-sm)}
-@media (max-width:760px){body{--olw:9.5rem}.outline{max-height:calc(100vh - var(--abh,3.6rem) - 6rem)}.ol{font-size:.82rem;padding:.35rem .4rem}.ol.l1{padding-left:1rem}}
 @media print{.olbtn,.outline{display:none}main,body.ol-open main{margin:0 auto}}
 @media (prefers-reduced-motion:reduce){.outline,.olbtn,main{transition:none}.olflash{animation:none}}
+.olclose{display:none}
+html.ol-lock{overflow:hidden}
+@media (max-width:760px){
+  .olbtn,body.ol-open .olbtn{left:1rem;top:auto;bottom:calc(4.8rem + env(safe-area-inset-bottom));z-index:6;width:3.2rem;height:3.2rem;border:1px solid var(--border);border-radius:50%;background:var(--surface);color:var(--text);box-shadow:0 6px 18px rgba(30,15,60,.2);transition:none}
+  .olbtn svg{width:1.35rem;height:1.35rem}
+  .selecting .olbtn{display:none}
+  .outline{inset:0;width:auto;max-height:none;padding:1rem 1rem calc(1.5rem + env(safe-area-inset-bottom));border:0;border-radius:0;box-shadow:none;z-index:30;transform:translateY(.8rem);background:var(--bg)}
+  .outline.open{transform:none}
+  .olbrand{display:none}
+  .olclose{display:grid;place-items:center;position:absolute;top:.7rem;right:.8rem;width:2.4rem;height:2.4rem;padding:0;border:0;border-radius:50%;font-size:1.8rem;line-height:1;color:var(--text-muted)}
+  .outline h2{margin:.5rem .3rem 1rem;font-size:.85rem}
+  .olacts button{padding:.5rem;font-size:.85rem}
+  .ol{padding:.75rem .9rem;font-size:1.05rem}
+  .ol.l1{padding-left:1.8rem;font-size:.95rem}
+}

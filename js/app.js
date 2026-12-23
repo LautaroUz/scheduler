@@ -44,6 +44,7 @@ $('#main').onclick=e=>{
   else if(a==='editGoal')openGoal(id);
   else if(a==='addToGoal')openAddToGoal(id);
   else if(a==='toggleSec')holdScroll(()=>{const n=el.dataset.sec;secState[n]=!secOpen(n);repaintList()});
+  else if(a==='toggleSGoal')holdScroll(()=>{sumGoalOpen.has(id)?sumGoalOpen.delete(id):sumGoalOpen.add(id);render()});
   else if(a==='toggleGoal')holdScroll(()=>{goalOpen.has(id)?goalOpen.delete(id):goalOpen.add(id);render()});
   else if(a==='delGoal')askDelete('goal',[id]);
   else if(a==='toggle'){const t=db.tasks.find(t=>t.id===id),done=el.checked;if(done&&blockers(t).finish.length){render();return}t.status=done?'done':'open';t.doneAt=done?today():'';t.updatedAt=now();done?spawnNext(t):undoNext(t);save();render()}

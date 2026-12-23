@@ -89,3 +89,5 @@
 .row:hover{border-color:var(--accent)}
 .row.done:hover{border-color:transparent}
 .selecting .row:hover{border-color:var(--border)}
+.sec-t .sec-btn{flex:1;min-width:0;padding:.35rem 0}
+.sec-t .sec-btn:hover .sn{color:var(--text)}

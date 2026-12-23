@@ -6,7 +6,7 @@
   const close=()=>{if(open){setX(open,0,true);open=null}};
   const main=$('#main');
   main.addEventListener('pointerdown',e=>{
-    if(e.button>0||e.target.closest('input,.st,.sw-act')||document.body.classList.contains('selecting'))return;
+    if(e.button>0||e.target.closest('input,.st,.sw-act,.grip')||document.body.classList.contains('selecting'))return;
     const w=e.target.closest('.swipe');if(!w)return;
     if(open&&open!==w)close();
     const m=new DOMMatrix(getComputedStyle(rowOf(w)).transform);

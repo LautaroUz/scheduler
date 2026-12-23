@@ -34,7 +34,7 @@ let lp=null,lpFired=false;
 const main=$('#main');
 main.addEventListener('pointerdown',e=>{
   lpFired=false;
-  if(e.button>0||sel.ids.size||e.target.closest('input,.st,.sw-act'))return;
+  if(e.button>0||sel.ids.size||e.target.closest('input,.st,.sw-act,.grip'))return;
   const w=e.target.closest('.swipe[data-id]');if(!w)return;
   lp={x:e.clientX,y:e.clientY,id:e.pointerId,t:setTimeout(()=>{
     lp=null;lpFired=true;sel.kind=kindOf(w);sel.ids.add(w.dataset.id);render();
