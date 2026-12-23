@@ -70,6 +70,6 @@ $('#imp').onchange=async e=>{
   try{const r=JSON.parse(await f.text());if(!Array.isArray(r.tasks)||!Array.isArray(r.goals))throw 0;db=mergeInto(db,r);save();render()}
   catch(err){toast(tx('That file is not a Scheduler backup.'))}
 };
-render();syncPrompt();
+render();startSync();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&hasToken())syncNow()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&hasSession())syncNow()});

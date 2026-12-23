@@ -30,9 +30,10 @@ const noteLine=n=>`<div class="nl"><span class="dl">${fmtY(n.date)}</span> <span
 let toastT=0;
 function toast(msg,undo){
   let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}
-  t.innerHTML=`<span>${esc(msg)}</span>${undo?`<button type="button">${tx('Undo')}</button>`:''}`;t.hidden=false;
-  if(undo)t.querySelector('button').onclick=()=>{undo();t.hidden=true};
-  clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},8000);
+  t.innerHTML=`<span>${esc(msg)}</span>${undo?`<button type="button">${tx('Undo')}</button>`:''}`;t.hidden=false;t.classList.remove('out');
+  const hide=()=>{clearTimeout(toastT);t.classList.add('out');toastT=setTimeout(()=>{t.hidden=true},220)};
+  if(undo)t.querySelector('button').onclick=()=>{undo();hide()};
+  clearTimeout(toastT);toastT=setTimeout(hide,undo?5000:3000);
 }
 
 /* Every dialog closes when you click or tap outside its card, press Escape, or use Cancel.

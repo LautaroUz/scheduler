@@ -49,11 +49,14 @@ The desktop layout has had the most polish so far. The phone layout is still bei
 
 Sync is optional. Open the settings menu (the cog) and choose to connect Google. The app stores a single file, `plan-data.json`, in your Drive's hidden app-data folder, which only this app can see. Changes are merged per record by last edit, so using it on several devices is safe.
 
-If you host your own copy, you need your own Google OAuth client:
+Sync stays signed in: after you connect once, the app renews its access silently each time you open it. This needs a small relay, because Google only hands out long-lived sign-in tokens to apps that can keep a secret. The relay is a stateless Cloudflare Worker (`worker/worker.js`). It stores nothing; it holds the Google client secret and encrypts the refresh token before handing it to your browser.
 
-1. In the Google Cloud console, create an OAuth client ID of type "Web application" and enable the Google Drive API.
-2. Add your site's address (and `http://localhost:8000` for testing) as an authorised JavaScript origin.
-3. Put the client ID in `CLIENT_ID` at the top of `js/data/sync.js`. The only scope used is `drive.appdata`.
+If you host your own copy, you need your own Google OAuth client and Worker:
+
+1. In the Google Cloud console, create an OAuth client ID of type "Web application" and enable the Google Drive API. The only scope used is `drive.appdata`.
+2. Add your site's folder URL (for example `https://yourname.github.io/scheduler/`, and `http://localhost:8000/` for testing) as an authorised redirect URI.
+3. Create a Cloudflare Worker from `worker/worker.js` and set its variables: `CLIENT_ID`, `ALLOWED_ORIGINS` (your site's origin, e.g. `https://yourname.github.io`, plus `http://localhost:8000`), and the secrets `CLIENT_SECRET` and `SESSION_KEY` (`openssl rand -base64 32`). Never commit the secrets.
+4. Put the client ID in `CLIENT_ID` and the Worker's address in `WORKER_URL` at the top of `js/data/sync.js`.
 
 ## Your data
 

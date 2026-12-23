@@ -11,22 +11,21 @@ function applyAppearance(){
   if(meta)meta.content=getComputedStyle(r).getPropertyValue('--bg').trim()||meta.content;
 }
 function paintMenu(){
-  const th=pref('theme','auto'),a=pref('accent','lavender'),linked=wasSynced||hasToken();
+  const th=pref('theme','auto'),a=pref('accent','lavender'),linked=wasSynced||hasSession();
   $('#menu').innerHTML=`
   <div class="mn-sec"><div class="mn-lbl">${tx('Theme')}</div><div class="seg">${Object.keys(THEME_LABEL).map(k=>`<button data-set="theme" data-v="${k}" class="${th===k?'on':''}" aria-pressed="${th===k}">${tx(THEME_LABEL[k])}</button>`).join('')}</div></div>
   <div class="mn-sec"><div class="mn-lbl">${tx('Colour')}</div><div class="sw">${Object.entries(ACCENTS).map(([k,c])=>`<button data-set="accent" data-v="${k}" style="background:${c}" aria-label="${tx(k)}" title="${tx(k)}" aria-pressed="${a===k}"></button>`).join('')}</div></div>
-  <div class="mn-sec"><div class="mn-lbl">Google Drive</div><p class="mn-txt">${hasToken()?tx('Connected.'):linked?tx('Signed in before. Reconnect to keep syncing.'):tx('Not connected. Sync your data across devices.')}</p>${hasToken()?`<button class="pri" data-set="sync">${tx('Sync now')}</button>`:`<button class="pri" data-set="connect">${linked?tx('Reconnect Google account'):tx('Connect Google account')}</button>`}<p class="mn-note" id="syncmsg">${esc(syncMsg)}</p>${linked?`<button data-set="disconnect">${tx('Disconnect Google account')}</button><p class="mn-note">${tx('Signs this device out and revokes access while the session is active. To remove it completely, use the permissions page of your Google Account.')}</p>`:''}</div>
+  <div class="mn-sec"><div class="mn-lbl">Google Drive</div><p class="mn-txt">${hasSession()?tx('Connected.'):linked?tx('Signed in before. Reconnect to keep syncing.'):tx('Not connected. Sync your data across devices.')}</p>${hasSession()?`<button class="pri" data-set="sync">${tx('Sync now')}</button>`:`<button class="pri" data-set="connect">${linked?tx('Reconnect Google account'):tx('Connect Google account')}</button>`}<p class="mn-note" id="syncmsg">${esc(syncMsg)}</p>${linked?`<button data-set="disconnect">${tx('Disconnect Google account')}</button><p class="mn-note">${tx('Signs out and revokes the app’s access to your Drive on all your devices. Your synced data stays in Drive.')}</p>`:''}</div>
   <div class="mn-sec"><div class="mn-lbl">${tx('Language')}</div><button data-set="lang" class="langbtn">${FLAGS[lang]} ${LANGS[lang]}</button></div>
   <div class="mn-sec"><div class="mn-lbl">${tx('Data')}</div><button data-set="export">${tx('Export backup')}</button><button data-set="import">${tx('Import backup')}</button><button class="del" data-set="wipe">${tx('Delete all data…')}</button><p class="mn-note"><a href="privacy.html" target="_blank" rel="noopener">${tx('Privacy policy')}</a></p></div>`;
 }
 function disconnectGoogle(){
-  if(token&&window.google&&google.accounts)google.accounts.oauth2.revoke(token,()=>{});
-  token=null;tokenExp=0;tokenClient=null;wasSynced=false;sessionSynced=false;
+  logoutGoogle();wasSynced=false;sessionSynced=false;
   try{localStorage.removeItem('plan.sync')}catch(e){}
   setSync(tx('Disconnected from Google'));render();
 }
 function confirmWipe(){
-  const linked=wasSynced||hasToken();
+  const linked=wasSynced||hasSession();
   $('#dlg').innerHTML=dlgForm(tx('Delete all data?'),`<p class="dtext">${tx('Every task, goal and note on this device will be permanently removed. This can’t be undone.')}</p>
   ${linked?`<label class="chk"><input type="checkbox" id="wd"><span>${tx('Also delete the synced copy in Google Drive. Otherwise your next sync would bring everything back.')}</span></label>`:''}<p class="hint bad" id="werr" hidden></p>`,`<span></span><button type="button" id="cx">${tx('Cancel')}</button><button type="button" class="pri danger" id="ok">${tx('Delete everything')}</button>`);
   $('#dlg').showModal();
@@ -56,7 +55,7 @@ menu.onclick=e=>{
   else if(k==='sync'){b.disabled=true;syncNow().finally(()=>{if(!menu.hidden)paintMenu()})}
   else if(k==='export')download('plan-backup-'+today()+'.json',JSON.stringify(db,null,1),'application/json');
   else if(k==='import'){openMenu(false);$('#imp').click()}
-  else if(k==='connect'){b.disabled=true;syncNow().finally(()=>{if(!menu.hidden)paintMenu()})}
+  else if(k==='connect'){b.disabled=true;login()}
   else if(k==='disconnect'){disconnectGoogle();paintMenu()}
   else if(k==='lang'){openMenu(false);openLanguage()}
   else if(k==='wipe'){openMenu(false);confirmWipe()}

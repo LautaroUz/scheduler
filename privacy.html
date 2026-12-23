@@ -26,14 +26,15 @@ a{color:var(--accent)}
 
 <h2>Google sign-in and Google Drive (optional)</h2>
 <p>If you press “Connect Google account”, the app asks for one permission: access to its own <em>application data folder</em> in your Google Drive (the <code>drive.appdata</code> scope). That is a hidden folder that only this app can read. The app cannot see, read or change any of your other Drive files.</p>
-<p>The app keeps one file in that folder with your tasks, goals and notes, so that your devices can stay in sync. The data travels directly between your browser and Google. The access token is held in your browser only and is not stored on any server.</p>
+<p>The app keeps one file in that folder with your tasks, goals and notes, so that your devices can stay in sync. Your tasks, goals and notes travel directly between your browser and Google, never through the developer.</p>
+<p>To keep you signed in without asking every time, the app uses a small relay service (a Cloudflare Worker run by the developer). When you connect, and then about once an hour while you use the app, your browser sends it a sign-in code or an encrypted sign-in token, and it exchanges them with Google for an access token. The relay stores nothing and keeps no logs of your data. The encrypted token is kept in your browser, and only the relay can decrypt it.</p>
 <p>You can disconnect at any time from the settings menu, and you can remove the app’s access completely from the permissions page of your Google Account. “Delete all data” in the settings menu can also delete the copy in Drive.</p>
 
 <h2>What the app does not do</h2>
 <ul>
 <li>No analytics, advertising or tracking.</li>
 <li>No cookies set by the app.</li>
-<li>No sharing, selling or disclosure of your data to anyone.</li>
+<li>No storage of your data on any server of ours, and no sharing, selling or disclosure of your data to anyone.</li>
 <li>No access to your name, email address or any other Google profile information.</li>
 </ul>
 
