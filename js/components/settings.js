@@ -42,7 +42,10 @@ function confirmWipe(){
   };
 }
 const cog=$('#settings'),menu=$('#menu');
-function openMenu(o){menu.hidden=!o;cog.setAttribute('aria-expanded',String(o));if(o)paintMenu()}
+const mback=document.createElement('div');mback.id='menuback';mback.hidden=true;document.body.append(mback,menu);
+function placeMenu(){const r=cog.getBoundingClientRect();menu.style.top=r.bottom+6+'px';menu.style.right=Math.max(8,innerWidth-r.right)+'px';menu.style.maxHeight=`calc(100dvh - ${r.bottom+6}px - .8rem)`}
+function openMenu(o){menu.hidden=!o;mback.hidden=!o;cog.setAttribute('aria-expanded',String(o));if(o){paintMenu();placeMenu()}}
+addEventListener('resize',()=>{if(!menu.hidden)placeMenu()});
 cog.onclick=()=>openMenu(menu.hidden);
 document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!cog.contains(e.target))openMenu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){openMenu(false);cog.focus()}});
