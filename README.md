@@ -1,0 +1,65 @@
+# Scheduler
+
+A personal task scheduler that runs in the browser and installs as an app (PWA). It is plain HTML, CSS and JavaScript, with no build step, no framework and no dependencies. Your data stays on your device, and you can optionally sync it through your own Google Drive.
+
+<!-- Screenshots: add images to a docs/ folder and link them here, e.g. ![Tasks](docs/tasks.png) -->
+
+## Features
+
+- **Tasks**: deadlines, priority, optional start dates, repeating tasks, notes with dates and tags, and requirements (dependencies) between tasks. A task can't be started or completed while something it depends on is unfinished.
+- **Timeline**: days, weeks, quarter and months views. Bars are coloured by priority, and clashing tasks are marked. Optional switches show dependency arrows, group tasks by goal, and let you drag bars to reschedule (with undo).
+- **Goals**: yearly goals with progress, expandable task lists, and a quick way to add a new or existing task to a goal.
+- **Summary**: a report for a month, a year or a custom range, with completion rates, on-time versus late versus missed, per-goal and per-priority breakdowns, and progress notes. You can print it or export it as CSV.
+- **Filters and search**: filter by priority, status, goal and more, search across tasks and notes, and save combinations as presets.
+- **Page outline**: a side panel (toggle with the button on the left edge or the `O` key) that works like a document index and jumps between the sections of the current tab.
+- **Safe editing**: deleting asks first and offers undo. Dialogs warn before discarding changes.
+- **Themes**: light, dark or automatic, with several accent colours.
+- **Backups**: export and import a JSON backup from the settings menu.
+
+## Run it
+
+The folder is the whole app. Serve it over HTTP:
+
+```sh
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000>. Don't open `index.html` straight from disk with `file://`: the service worker and Google sign-in won't work.
+
+To publish it, put the folder on any static host (GitHub Pages works). It needs HTTPS in production.
+
+## Install it
+
+In Chrome, Edge and similar browsers, use the install icon in the address bar or the menu's "Install app". On a phone, use "Add to Home screen".
+
+The app works offline after the first load. Updates arrive when the service worker's cache name changes (see the development notes below).
+
+## Phone and tablet
+
+The app is designed to be used on a phone as an installed app.
+
+- **Swipe a card** right to delete it and left to edit it, on both Tasks and Goals.
+- **Hold a card** for about a second to start selecting several, then use the bar at the bottom to start, complete, reopen or delete them together.
+- The tab bar moves to the bottom of the screen on narrow displays.
+
+The desktop layout has had the most polish so far. The phone layout is still being tested, so some things (the Timeline's tap behaviour and drag-to-reschedule, spacing around the floating buttons, and the page outline, which is meant to become a full-screen menu) may change.
+
+## Sync with Google Drive
+
+Sync is optional. Open the settings menu (the cog) and choose to connect Google. The app stores a single file, `plan-data.json`, in your Drive's hidden app-data folder, which only this app can see. Changes are merged per record by last edit, so using it on several devices is safe.
+
+If you host your own copy, you need your own Google OAuth client:
+
+1. In the Google Cloud console, create an OAuth client ID of type "Web application" and enable the Google Drive API.
+2. Add your site's address (and `http://localhost:8000` for testing) as an authorised JavaScript origin.
+3. Put the client ID in `CLIENT_ID` at the top of `js/data/sync.js`. The only scope used is `drive.appdata`.
+
+## Your data
+
+Everything is kept in the browser's `localStorage`. Clearing site data removes it, so export a backup now and then or turn on sync. "Delete all data" in the settings menu wipes the local copy, and lets you also delete the Drive copy if you are connected.
+
+## Development notes
+
+There are no tests and nothing to build. See [CLAUDE.md](CLAUDE.md) for the architecture: scripts share one global scope and are loaded in order from `index.html`, the UI is rebuilt from template strings by `render()`, and records are soft-deleted so sync works.
+
+When you change a shipped file, add any new file to the `FILES` list in `sw.js` and bump the `CACHE` name (`plan-vN`). The service worker serves from the cache first, so otherwise browsers keep running the old version.
