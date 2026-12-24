@@ -1,0 +1,22 @@
+/* Safe areas: with viewport-fit=cover the page draws under notches, rounded corners and the gesture bar, so edges are padded here.
+   Loaded last so it can adjust the positions set by the component files. */
+:root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px)}
+.appbar{padding:calc(.6rem + var(--st)) calc(1rem + var(--sr)) .6rem calc(1rem + var(--sl))}
+main{padding-left:calc(1rem + var(--sl));padding-right:calc(1rem + var(--sr))}
+.fab,.fabs{right:calc(1.5rem + var(--sr))}
+.olbtn{left:var(--sl)}
+body.ol-open .olbtn{left:calc(var(--olw) - 2.1rem + var(--sl))}
+.outline{left:var(--sl)}
+@media (max-width:760px){
+  .appbar.away{top:calc(-5rem - var(--st))}
+  nav{padding-left:calc(.5rem + var(--sl));padding-right:calc(.5rem + var(--sr))}
+  .fab,.fabs{right:calc(1rem + var(--sr))}
+  .selbar{max-width:calc(100vw - 1rem - var(--sl) - var(--sr))}
+  .toast{left:calc(.8rem + var(--sl));right:calc(.8rem + var(--sr))}
+  .tlnav{left:calc(1rem + var(--sl))}
+}
+@media (max-width:760px), (max-height:500px) and (pointer:coarse){
+  .olbtn,body.ol-open .olbtn{left:calc(1rem + var(--sl))}
+  .outline{left:0;padding-top:calc(1rem + var(--st));padding-left:calc(1rem + var(--sl));padding-right:calc(1rem + var(--sr))}
+  .olclose{top:calc(.7rem + var(--st));right:calc(.8rem + var(--sr))}
+}

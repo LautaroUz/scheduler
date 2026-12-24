@@ -1,4 +1,4 @@
-const CACHE = 'plan-v66';
+const CACHE = 'plan-v67';
 const FILES = [
   './',
   './index.html',
@@ -48,6 +48,7 @@ const FILES = [
   './css/accents.css',
   './css/components/segmented.css',
   './css/components/settings.css',
+  './css/safe-area.css',
   './js/components/conflicts.js',
   './js/components/settings.js',
   './icon-maskable-512.png'
