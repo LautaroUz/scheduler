@@ -17,7 +17,7 @@ a{color:var(--accent)}
 <body>
 <main>
 <h1>Privacy policy</h1>
-<p class="muted">Scheduler · Last updated: 23 December 2026</p>
+<p class="muted">Scheduler · Last updated: 24 December 2026</p>
 
 <p>Scheduler is a personal task scheduler that runs entirely in your browser. This page explains what data it handles. The short version: your data stays on your device and, only if you choose to connect Google Drive, in your own Google Drive. The developer never receives it.</p>
 
@@ -27,6 +27,7 @@ a{color:var(--accent)}
 <h2>Google sign-in and Google Drive (optional)</h2>
 <p>If you press “Connect Google account”, the app asks for one permission: access to its own <em>application data folder</em> in your Google Drive (the <code>drive.appdata</code> scope). That is a hidden folder that only this app can read. The app cannot see, read or change any of your other Drive files.</p>
 <p>The app keeps one file in that folder with your tasks, goals and notes, so that your devices can stay in sync. Your tasks, goals and notes travel directly between your browser and Google, never through the developer.</p>
+<p>When you sync, the app compares the copy in Drive with the one on your device to find items that were edited in both places since your last sync. It does this entirely in your browser, and if it finds any it asks you which version to keep. Nothing is sent anywhere else.</p>
 <p>To keep you signed in without asking every time, the app uses a small relay service (a Cloudflare Worker run by the developer). When you connect, and then about once an hour while you use the app, your browser sends it a sign-in code or an encrypted sign-in token, and it exchanges them with Google for an access token. The relay stores nothing and keeps no logs of your data. The encrypted token is kept in your browser, and only the relay can decrypt it.</p>
 <p>You can disconnect at any time from the settings menu, and you can remove the app’s access completely from the permissions page of your Google Account. “Delete all data” in the settings menu can also delete the copy in Drive.</p>
 

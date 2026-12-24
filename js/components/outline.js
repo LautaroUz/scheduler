@@ -11,7 +11,9 @@ function olItems(){
   });
   return out;
 }
-const olMob=()=>matchMedia('(max-width:760px)').matches;let olM=false;
+/* Phone mode: narrow screens, and touch devices held in landscape (short screens) */
+const OLMQ='(max-width:760px), (max-height:500px) and (pointer:coarse)';
+const olMob=()=>matchMedia(OLMQ).matches;let olM=false;
 const olOn=()=>olMob()?olM:pref('outline','0')==='1';
 let olSig='',olRaf=0;
 function olBuild(){
@@ -39,7 +41,7 @@ addEventListener('scroll',()=>{if(olOn())requestAnimationFrame(olSpy)},{passive:
 const olToggle=()=>{if(olMob())olM=!olM;else setPref('outline',olOn()?'0':'1');olBuild()};
 $('#olbtn').onclick=olToggle;
 $('#olclose').onclick=()=>{olM=false;olBuild()};
-matchMedia('(max-width:760px)').addEventListener('change',()=>{olM=false;olBuild()});
+matchMedia(OLMQ).addEventListener('change',()=>{olM=false;olBuild()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&olM&&olMob()){olM=false;olBuild()}});
 $('#olist').onclick=e=>{
   const b=e.target.closest('.ol');if(!b)return;
