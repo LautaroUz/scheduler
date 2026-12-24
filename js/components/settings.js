@@ -30,18 +30,29 @@ function disconnectGoogle(){
 function confirmWipe(){
   const linked=wasSynced||hasSession();
   $('#dlg').innerHTML=dlgForm(tx('Delete all data?'),`<p class="dtext">${tx('Every task, goal and note on this device will be permanently removed. This can’t be undone.')}</p>
-  ${linked?`<label class="chk"><input type="checkbox" id="wd"><span>${tx('Also delete the synced copy in Google Drive. Otherwise your next sync would bring everything back.')}</span></label><label class="chk"><input type="checkbox" id="wa"><span>${tx('Also sign out all your devices. This revokes the app’s access to your Drive everywhere.')}</span></label>`:''}<p class="hint bad" id="werr" hidden></p>`,`<span></span><button type="button" id="cx">${tx('Cancel')}</button><button type="button" class="pri danger" id="ok">${tx('Delete everything')}</button>`);
+  ${linked?`<label class="chk"><input type="checkbox" id="wd"><span>${tx('Also delete the synced copy in Google Drive. Otherwise your next sync would bring everything back.')}</span></label><label class="chk"><input type="checkbox" id="wc"><span>${tx('Also clear the data on your other devices the next time they sync. This keeps the Drive copy (it carries the deletion), so it can’t be combined with deleting it.')}</span></label><label class="chk"><input type="checkbox" id="wa"><span>${tx('Also sign out all your devices. This revokes the app’s access to your Drive everywhere.')}</span></label>`:''}<p class="hint bad" id="werr" hidden></p>`,`<span></span><button type="button" id="cx">${tx('Cancel')}</button><button type="button" class="pri danger" id="ok">${tx('Delete everything')}</button>`);
   $('#dlg').showModal();
   $('#cx').onclick=()=>$('#dlg').close();
+  if($('#wd'))for(const[a,b]of[['#wd','#wc'],['#wc','#wd']])$(a).onchange=()=>{if($(a).checked){$(b).checked=false}$(b).disabled=$(a).checked};
   $('#ok').onclick=async()=>{
-    const drv=!!($('#wd')&&$('#wd').checked);
+    const drv=!!($('#wd')&&$('#wd').checked),clr=!!($('#wc')&&$('#wc').checked);
     $('#ok').disabled=true;
+    if(clr){
+      /* Deletion travels as blank "deleted" records, which win the merge on every other device */
+      const fail=m=>{$('#werr').textContent=m;$('#werr').hidden=false;$('#ok').disabled=false};
+      await syncNow();if(syncKind==='bad')return fail(tx('Could not sync first ({0}). Nothing was deleted.',syncMsg));
+      const snap=JSON.stringify(db),tomb=a=>a.map(x=>({id:x.id,deleted:true,updatedAt:now()}));
+      db.tasks=tomb(db.tasks);db.goals=tomb(db.goals);db.notes=tomb(db.notes);save(true);
+      await syncNow();
+      if(syncKind==='bad'){db=JSON.parse(snap);save(true);return fail(tx('Could not upload the deletion ({0}). Nothing was deleted.',syncMsg))}
+    }
     if(drv){
       try{const id=await findFile();if(id)await drive('drive/v3/files/'+id,{method:'DELETE'})}
       catch(e){$('#werr').textContent=tx('Could not delete the Drive copy ({0}). Nothing was deleted.',e.message);$('#werr').hidden=false;$('#ok').disabled=false;return}
     }
     if($('#wa')&&$('#wa').checked){await logoutGoogle(true);wasSynced=false;sessionSynced=false;try{localStorage.removeItem('plan.sync');localStorage.removeItem('plan.lastsync')}catch(e){}setSync(tx('Disconnected from Google'))}
-    db.tasks=[];db.goals=[];db.notes=[];save(true);render();$('#dlg').close();
+    if(!clr){db.tasks=[];db.goals=[];db.notes=[]}
+    save(true);render();$('#dlg').close();
   };
 }
 const cog=$('#settings'),menu=$('#menu');
