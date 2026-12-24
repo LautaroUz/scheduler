@@ -38,11 +38,11 @@ function olSpy(){
 const olQueue=()=>{if(!olRaf)olRaf=requestAnimationFrame(olBuild)};
 new MutationObserver(olQueue).observe($('#main'),{childList:true,subtree:true});
 addEventListener('scroll',()=>{if(olOn())requestAnimationFrame(olSpy)},{passive:true});
-const olToggle=()=>{if(olMob())olM=!olM;else setPref('outline',olOn()?'0':'1');olBuild()};
+const olToggle=()=>{if(olMob())olM=!olM;else setPref('outline',olOn()?'0':'1');olBuild();if(olMob()){olM?$('#olclose').focus():$('#olbtn').focus()}};
 $('#olbtn').onclick=olToggle;
-$('#olclose').onclick=()=>{olM=false;olBuild()};
+$('#olclose').onclick=()=>{olM=false;olBuild();$('#olbtn').focus()};
 matchMedia(OLMQ).addEventListener('change',()=>{olM=false;olBuild()});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&olM&&olMob()){olM=false;olBuild()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&olM&&olMob()){olM=false;olBuild();$('#olbtn').focus()}});
 $('#olist').onclick=e=>{
   const b=e.target.closest('.ol');if(!b)return;
   const k=+b.dataset.i;let it=olItems()[k];if(!it)return;

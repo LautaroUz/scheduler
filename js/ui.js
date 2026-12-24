@@ -33,6 +33,7 @@ function toast(msg,undo,label,ms){
   t.innerHTML=`<span>${esc(msg)}</span>${undo?`<button type="button">${esc(label||tx('Undo'))}</button>`:''}`;t.hidden=false;t.classList.remove('out');
   const hide=()=>{clearTimeout(toastT);t.classList.add('out');toastT=setTimeout(()=>{t.hidden=true},220)};
   if(undo)t.querySelector('button').onclick=()=>{undo();hide()};
+  const L=$('#live');if(L){L.textContent='';setTimeout(()=>{L.textContent=msg},60)}
   clearTimeout(toastT);toastT=setTimeout(hide,ms||(undo?5000:3000));
 }
 
@@ -68,4 +69,4 @@ function closeDlg(){
 })();
 
 /* Uniform small dialog: title and body scroll above a footer strip (same look as the task and goal dialogs) */
-const dlgForm=(title,body,foot)=>`<form method="dialog" id="f" class="split"><div class="dlg-body"><h2 class="dlg-title">${title}</h2>${body}</div><div class="btns">${foot}</div></form>`;
+const dlgForm=(title,body,foot)=>`<form method="dialog" id="f" class="split"><div class="dlg-body"><h2 class="dlg-title" id="dlgt">${title}</h2>${body}</div><div class="btns">${foot}</div></form>`;

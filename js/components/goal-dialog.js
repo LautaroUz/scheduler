@@ -11,7 +11,7 @@ function openGoal(id){
     $('#gc').innerHTML=c.map(t=>{const og=goalOf(t.goalId);return`<option value="${t.id}">${esc(t.title)} (${fmt(t.deadline)})${og&&t.goalId!==gid?' · '+esc(tx('in {0}',og.title)):''}</option>`}).join('');
     $('#ga').disabled=!c.length;
   };
-  $('#dlg').innerHTML=`<form method="dialog" id="f" class="split"><div class="dlg-body"><h2 class="dlg-title">${id?tx('Edit goal'):tx('New goal')}</h2><p class="reqnote">${REQ} ${tx('Required')}</p>
+  $('#dlg').innerHTML=`<form method="dialog" id="f" class="split"><div class="dlg-body"><h2 class="dlg-title" id="dlgt">${id?tx('Edit goal'):tx('New goal')}</h2><p class="reqnote">${REQ} ${tx('Required')}</p>
   <label>${tx('Goal')} ${REQ}<input name="title" required value="${esc(x.title)}"></label>
   <label>${tx('Year')} ${REQ}<input name="year" required inputmode="numeric" maxlength="4" pattern="20[0-9][0-9]|2100" title="${tx('A year between 2000 and 2100')}" autocomplete="off" value="${x.year}"></label>
   ${dsecHead('t',tx('Tasks'),tx('Add an existing task'))}<div class="addbox" id="bt" inert><div class="abi"><label>${tx('Existing task')}<select id="gc"></select></label><button type="button" id="ga" class="soft">${tx('Add to goal')}</button></div></div><div class="slist" id="gl"></div></section>

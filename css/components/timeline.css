@@ -112,7 +112,7 @@
   .tl-opts .tgls,.tl-opts .tl-edit{display:contents}
   .tgl{flex-direction:column;justify-content:center;gap:.3rem;height:auto;min-height:var(--ctl);padding:.5rem .3rem;font-size:.75rem;line-height:1.15;text-align:center;white-space:normal}
   .tlnav{position:fixed;z-index:12;left:1rem;bottom:calc(4.8rem + env(safe-area-inset-bottom));display:flex;gap:0;padding:0;overflow:hidden;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-pill);box-shadow:0 6px 18px rgba(30,15,60,.2)}
-  .tlnav button{border:0;border-radius:0;padding:.5rem .95rem;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;outline:none}
+  .tlnav button{border:0;border-radius:0;padding:.5rem .95rem;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none}
   .tlnav button+button{border-left:1px solid var(--border)}
   .tlnav button:active{background:var(--accent-soft)}
   .selecting .tlnav{display:none}
@@ -121,3 +121,4 @@
   .tl-opts{grid-template-columns:1fr}
   .tgl{flex-direction:row;justify-content:flex-start;padding:0 1rem 0 .8rem;font-size:inherit;text-align:left;white-space:nowrap}
 }
+@media (prefers-reduced-motion:reduce){.toast,.toast.out{animation:none;transition:none}}

@@ -28,7 +28,9 @@ addEventListener('scroll',()=>{
 function render(){
   if(!holdH)$('#main').style.minHeight='';
   document.querySelectorAll('nav button[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+  const fa=document.activeElement,fk=fa&&fa.closest&&fa.closest('#main')&&fa.dataset&&fa.dataset.act?`[data-act="${fa.dataset.act}"]${fa.dataset.id?`[data-id="${fa.dataset.id}"]`:''}${fa.dataset.sec?`[data-sec="${fa.dataset.sec}"]`:''}`:null;
   $("#main").innerHTML=views[view]();
+  if(fk){const n=$('#main').querySelector(fk);if(n)n.focus({preventScroll:true})}
   if(view==='timeline')tlRestore();
   selUpdate();
 }

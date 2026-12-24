@@ -44,6 +44,10 @@ const lpCancel=e=>{if(lp&&(!e||e.pointerId===lp.id)){clearTimeout(lp.t);lp=null}
 main.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>8)lpCancel(e)});
 main.addEventListener('pointerup',lpCancel);
 main.addEventListener('pointercancel',lpCancel);
+main.addEventListener('keydown',e=>{
+  if(e.key!=='Delete'||e.target.closest('input[type=text],input[type=search],textarea'))return;
+  const b=e.target.closest('.swipe[data-id]')&&e.target.closest('.swipe[data-id]').querySelector('.sw-del button');if(b){e.preventDefault();b.click()}
+});
 main.addEventListener('contextmenu',e=>{if(e.target.closest('.swipe[data-id]')&&(lp||lpFired||sel.ids.size))e.preventDefault()});
 /* While selecting, a click toggles the card instead of its normal action */
 main.addEventListener('click',e=>{

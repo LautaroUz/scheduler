@@ -1,8 +1,14 @@
 /* Task dialog: fields, notes and requirements (both expandable with +, drag to reorder). Everything is saved with Save task. */
-const GRIP=()=>`<span class="grip" role="img" aria-label="${tx('Drag to reorder')}" data-hint="${tx('Drag to reorder')}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>`;
+const GRIP=()=>`<span class="grip" role="button" tabindex="0" aria-label="${tx('Reorder: use the up and down arrow keys')}" data-hint="${tx('Drag to reorder')}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>`;
 const REQ='<span class="req" aria-hidden="true">*</span>';
 /* Hold the grip and drag to reorder the .item children of a list; done(ids) gets the new order */
 function sortable(list,done){
+  list.addEventListener('keydown',e=>{
+    const g=e.target.closest('.grip');if(!g||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;
+    e.preventDefault();const it=g.closest('.item'),sib=e.key==='ArrowUp'?it.previousElementSibling:it.nextElementSibling;if(!sib)return;
+    e.key==='ArrowUp'?sib.before(it):sib.after(it);g.focus();done([...list.querySelectorAll('.item')].map(i=>i.dataset.i));
+    const L=$('#live');if(L){L.textContent='';setTimeout(()=>{L.textContent=tx('Moved to position {0} of {1}',[...list.querySelectorAll('.item')].indexOf(it)+1,list.querySelectorAll('.item').length)},60)}
+  });
   list.addEventListener('pointerdown',e=>{
     const g=e.target.closest('.grip');if(!g||e.button>0)return;
     const it=g.closest('.item');e.preventDefault();
@@ -49,7 +55,7 @@ function openTask(id,def){
     $('#da').disabled=!c.length;
   };
   const box=dsecHead;
-  $('#dlg').innerHTML=`<form method="dialog" id="f" class="split"><div class="dlg-body"><h2 class="dlg-title">${id?tx('Edit task'):tx('New task')}</h2><p class="reqnote">${REQ} ${tx('Required')}</p>
+  $('#dlg').innerHTML=`<form method="dialog" id="f" class="split"><div class="dlg-body"><h2 class="dlg-title" id="dlgt">${id?tx('Edit task'):tx('New task')}</h2><p class="reqnote">${REQ} ${tx('Required')}</p>
   <label>${tx('Title')} ${REQ}<input name="title" required value="${esc(x.title)}"></label>
   <div class="two"><label>${tx('Starts (optional, for a period)')}<input type="date" name="start" value="${x.start||''}"></label><label>${tx('Due date')} ${REQ}<input type="date" name="deadline" required value="${x.deadline}"></label></div>
   <div class="two"><label>${tx('Priority')}<select name="priority">${['high','normal','low'].map(p=>`<option value="${p}" ${pr(x)===p?'selected':''}>${tx(p[0].toUpperCase()+p.slice(1))}</option>`).join('')}</select></label>

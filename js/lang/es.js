@@ -56,5 +56,5 @@ D.es={
 'Last synced {0}':'Última sincronización: {0}','Offline. Will sync when you’re back online':'Sin conexión. Se sincronizará al volver a conectarte',
 'Sync paused: conflicts need a decision. Use Sync now.':'Sincronización en pausa: hay conflictos por resolver. Usa «Sincronizar ahora».',
 'Sync conflict':'Conflicto de sincronización','These items changed on this device and on another device since your last sync. Choose which version to keep.':'Estos elementos cambiaron en este dispositivo y en otro desde tu última sincronización. Elige qué versión conservar.',
-'Task':'Tarea','This device':'Este dispositivo','Other device':'Otro dispositivo','Decide later':'Decidir después','Keep selection':'Conservar selección','Deleted':'Eliminado'
+'Task':'Tarea','Missed deadline':'Plazo vencido','Skip to content':'Saltar al contenido','Reorder: use the up and down arrow keys':'Reordenar: usa las flechas arriba y abajo','Moved to position {0} of {1}':'Movido a la posición {0} de {1}','This device':'Este dispositivo','Other device':'Otro dispositivo','Decide later':'Decidir después','Keep selection':'Conservar selección','Deleted':'Eliminado'
 };

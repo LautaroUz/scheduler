@@ -11,11 +11,13 @@ function applyAppearance(){
   if(meta)meta.content=getComputedStyle(r).getPropertyValue('--bg').trim()||meta.content;
 }
 function paintMenu(){
+  const fa=document.activeElement,fk=fa&&fa.closest&&fa.closest('#menu')&&fa.dataset&&fa.dataset.set?`[data-set="${fa.dataset.set}"]${fa.dataset.v?`[data-v="${fa.dataset.v}"]`:''}`:null;
+  setTimeout(()=>{if(fk){const n=$('#menu').querySelector(fk);if(n&&!n.disabled)n.focus()}});
   const th=pref('theme','auto'),a=pref('accent','lavender'),linked=wasSynced||hasSession();
   $('#menu').innerHTML=`
   <div class="mn-sec"><div class="mn-lbl">${tx('Theme')}</div><div class="seg">${Object.keys(THEME_LABEL).map(k=>`<button data-set="theme" data-v="${k}" class="${th===k?'on':''}" aria-pressed="${th===k}">${tx(THEME_LABEL[k])}</button>`).join('')}</div></div>
   <div class="mn-sec"><div class="mn-lbl">${tx('Colour')}</div><div class="sw">${Object.entries(ACCENTS).map(([k,c])=>`<button data-set="accent" data-v="${k}" style="background:${c}" aria-label="${tx(k)}" title="${tx(k)}" aria-pressed="${a===k}"></button>`).join('')}</div></div>
-  <div class="mn-sec"><div class="mn-lbl">Google Drive</div><p class="mn-txt">${hasSession()?tx('Connected.'):linked?tx('Signed in before. Reconnect to keep syncing.'):tx('Not connected. Sync your data across devices.')}</p>${hasSession()?`<button class="pri" data-set="sync">${tx('Sync now')}</button>`:`<button class="pri" data-set="connect">${linked?tx('Reconnect Google account'):tx('Connect Google account')}</button>`}<p class="mn-stat ${syncKind}"><i></i><span id="syncmsg">${esc(syncMsg)}</span></p>${linked?`<button data-set="disconnect">${tx('Disconnect Google account')}</button><p class="mn-note">${tx('Signs out of Google on this device only. Your synced data stays in Drive and your other devices stay connected.')}</p>`:''}</div>
+  <div class="mn-sec"><div class="mn-lbl">Google Drive</div><p class="mn-txt">${hasSession()?tx('Connected.'):linked?tx('Signed in before. Reconnect to keep syncing.'):tx('Not connected. Sync your data across devices.')}</p>${hasSession()?`<button class="pri" data-set="sync">${tx('Sync now')}</button>`:`<button class="pri" data-set="connect">${linked?tx('Reconnect Google account'):tx('Connect Google account')}</button>`}<p class="mn-stat ${syncKind}" role="status"><i></i><span id="syncmsg">${esc(syncMsg)}</span></p>${linked?`<button data-set="disconnect">${tx('Disconnect Google account')}</button><p class="mn-note">${tx('Signs out of Google on this device only. Your synced data stays in Drive and your other devices stay connected.')}</p>`:''}</div>
   <div class="mn-sec"><div class="mn-lbl">${tx('Language')}</div><button data-set="lang" class="langbtn">${FLAGS[lang]} ${LANGS[lang]}</button></div>
   <div class="mn-sec"><div class="mn-lbl">${tx('Data')}</div><button data-set="export">${tx('Export backup')}</button><button data-set="import">${tx('Import backup')}</button><button class="del" data-set="wipe">${tx('Delete all data…')}</button><p class="mn-note"><a href="privacy.html" target="_blank" rel="noopener">${tx('Privacy policy')}</a></p></div>
   <div class="mn-sec"><div class="mn-lbl">${tx('App')}</div>${swWait?`<p class="mn-txt">${tx('A new version is available')}</p><button class="pri" data-set="update">${tx('Update now')}</button>`:`<button data-set="checkupd">${tx('Check for updates')}</button>`}</div>`;
@@ -45,11 +47,18 @@ function confirmWipe(){
 const cog=$('#settings'),menu=$('#menu');
 const mback=document.createElement('div');mback.id='menuback';mback.hidden=true;document.body.append(mback,menu);
 function placeMenu(){const r=cog.getBoundingClientRect();menu.style.top=r.bottom+6+'px';menu.style.right=Math.max(8,innerWidth-r.right)+'px';menu.style.maxHeight=`calc(100dvh - ${r.bottom+6}px - .8rem)`}
-function openMenu(o){menu.hidden=!o;mback.hidden=!o;cog.setAttribute('aria-expanded',String(o));if(o){paintMenu();placeMenu()}}
+function openMenu(o){menu.hidden=!o;mback.hidden=!o;cog.setAttribute('aria-expanded',String(o));if(o){paintMenu();placeMenu();const f=menu.querySelector('button:not([disabled])');if(f)f.focus()}}
 addEventListener('resize',()=>{if(!menu.hidden)placeMenu()});
 cog.onclick=()=>openMenu(menu.hidden);
 document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&!cog.contains(e.target))openMenu(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){openMenu(false);cog.focus()}});
+document.addEventListener('keydown',e=>{
+  if(menu.hidden)return;
+  if(e.key==='Escape'){openMenu(false);cog.focus()}
+  else if(e.key==='Tab'){const f=[...menu.querySelectorAll('button:not([disabled]),a[href]')];if(!f.length)return;const a=document.activeElement;
+    if(!menu.contains(a)){e.preventDefault();f[0].focus()}
+    else if(e.shiftKey&&a===f[0]){e.preventDefault();f[f.length-1].focus()}
+    else if(!e.shiftKey&&a===f[f.length-1]){e.preventDefault();f[0].focus()}}
+});
 menu.onclick=e=>{
   const b=e.target.closest('[data-set]');if(!b)return;
   const k=b.dataset.set;

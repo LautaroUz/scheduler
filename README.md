@@ -12,6 +12,7 @@ A personal task scheduler that runs in the browser and installs as an app (PWA).
 - **Summary**: a report for a month, a year or a custom range, with completion rates, on-time versus late versus missed, per-goal and per-priority breakdowns, and progress notes. You can print it or export it as CSV.
 - **Filters and search**: filter by priority, status, goal and more, search across tasks and notes, and save combinations as presets.
 - **Page outline**: a side panel (toggle with the button on the left edge or the `O` key) that works like a document index and jumps between the sections of the current tab.
+- **Keyboard and screen readers**: everything can be done without a mouse. Tab moves between controls, `Delete` on a focused task or goal asks to delete it, and the grip handles reorder with the arrow keys. Toasts and the sync status are announced, dialogs are labelled, and there is a skip link.
 - **Safe editing**: deleting asks first and offers undo. Dialogs warn before discarding changes.
 - **Themes**: light, dark or automatic, with several accent colours.
 - **Languages**: English and Spanish. The app follows your browser's language by default, and you can change it in the settings menu.

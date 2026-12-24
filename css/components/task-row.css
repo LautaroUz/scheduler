@@ -20,7 +20,7 @@
 /* Info chips under the title */
 .chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.4rem}
 .chip{font-size:.78rem;padding:.1rem .65rem;border-radius:var(--radius-pill);background:var(--surface-2);color:var(--text-muted);white-space:nowrap;max-width:12rem;overflow:hidden;text-overflow:ellipsis}
-.chip-bad{background:color-mix(in srgb,var(--danger) 10%,var(--surface));color:var(--danger);font-weight:600}
+.chip-bad{background:color-mix(in srgb,var(--danger) 10%,var(--surface));color:color-mix(in srgb,var(--danger) 85%,var(--text));font-weight:600}
 .chip-goal{background:var(--accent-soft);color:var(--on-accent-soft)}
 .chip-go{background:color-mix(in srgb,var(--success) 22%,var(--surface));color:var(--text)}
 .pv{font-size:.85rem;color:var(--text-muted);margin-top:.35rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -173,7 +173,7 @@ function openTaskInfo(id){
   tip.hidden=true;
   const g=goalOf(x.goalId),done=x.status==='done',st=tx(done?(x.doneAt<=x.deadline?'Done on time':'Done late'):x.deadline<today()?'Overdue':x.startedAt?'In progress':'Open');
   const dp=depTasks(x),bl=blockers(x),cf=conflicts(x),ns=notesOf(id);
-  $('#dlg').innerHTML=`<form method="dialog" id="f" class="split"><div class="dlg-body"><h2 class="dlg-title">${esc(x.title)}</h2>
+  $('#dlg').innerHTML=`<form method="dialog" id="f" class="split"><div class="dlg-body"><h2 class="dlg-title" id="dlgt">${esc(x.title)}</h2>
   <div class="chips"><span class="chip">${st}</span><span class="chip">${tx('{0} priority',tx(pr(x)[0].toUpperCase()+pr(x).slice(1)))}</span>${g?`<span class="chip chip-goal">${esc(g.title)}</span>`:''}${x.repeat?`<span class="chip">↻ ${tx(x.repeat)}</span>`:''}</div>
   <p class="mn-txt" style="margin-top:.8rem">${span(x)} · ${dur(x.start&&x.start<x.deadline?x.start:x.deadline,x.deadline)}${x.startedAt?`<br><span class="dl">${tx('Started {0}',fmtY(x.startedAt))}</span>`:''}${done?`<br><span class="dl">${tx('Done {0}',fmtY(x.doneAt))}</span>`:''}</p>
   ${!done&&bl.finish.length?`<p class="hint bad">${esc(tx('Blocked by {0}',[...new Set(bl.finish)].join(', ')))}</p>`:''}
