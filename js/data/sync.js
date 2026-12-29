@@ -82,7 +82,7 @@ async function syncNow(auto){
         const cf=syncConflicts(db,remote,lastSync());
         if(cf.length){
           if((auto&&conflictSnooze)||$('#dlg').open){setSync(tx('Sync paused: conflicts need a decision. Use Sync now.'),'bad');return}
-          const pick=await askConflicts(cf);
+          const resume=busyPause(),pick=await askConflicts(cf);resume();
           if(!pick){conflictSnooze=true;setSync(tx('Sync paused: conflicts need a decision. Use Sync now.'),'bad');return}
           conflictSnooze=false;resolveConflicts(cf,pick);
         }
@@ -106,8 +106,11 @@ function schedSync(){
 addEventListener('online',()=>{if(hasSession())syncNow(true)});
 /* Start-up: finish a login that just came back from Google, then sync silently if connected */
 async function startSync(){
-  try{if(await finishLogin())toast(tx('Connected to Google Drive'))}catch(e){toast(e.message)}
-  if(hasSession())syncNow();
+  const end=/[?&]state=/.test(location.search)?busy(tx('Connecting to Google…')):()=>{};   // only when Google just sent the user back
+  try{
+    try{if(await finishLogin())toast(tx('Connected to Google Drive'))}catch(e){toast(e.message)}
+    if(hasSession())await syncNow();
+  }finally{end()}
 }
 /* Signs this device out; with revoke=true the Worker also revokes the Google grant, which signs out every device */
 async function logoutGoogle(revoke){

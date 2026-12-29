@@ -41,7 +41,7 @@ function toast(msg,undo,label,ms){
    If the dialog registered dlgDirty() and it reports changes, a "Discard changes?" bar asks first. */
 let dlgDirty=null;
 function closeDlg(){
-  const d=$('#dlg');if(!d.open)return;
+  const d=$('#dlg');if(!d.open||busyN)return;
   if(!(dlgDirty&&dlgDirty())){d.close();return}
   const f=d.querySelector('form'),btns=f&&f.querySelector('.btns');
   if(!btns||f.querySelector('.discard'))return;
@@ -70,3 +70,29 @@ function closeDlg(){
 
 /* Uniform small dialog: title and body scroll above a footer strip (same look as the task and goal dialogs) */
 const dlgForm=(title,body,foot)=>`<form method="dialog" id="f" class="split"><div class="dlg-body"><h2 class="dlg-title" id="dlgt">${title}</h2>${body}</div><div class="btns">${foot}</div></form>`;
+
+/* Loading pop-up for slow actions the user starts: const end=busy('Message'); … end(). It appears only if the action takes over 250 ms
+   (no flash on quick ones) and then stays for at least half a second. busyPause() hides it while another dialog needs the user. */
+let busyN=0,busyMsg='',busyAt=0,busyPaused=0;
+function busyPaint(){
+  let d=$('#busy');
+  if(!d){
+    d=document.createElement('dialog');d.id='busy';d.setAttribute('aria-labelledby','busymsg');d.setAttribute('aria-busy','true');
+    d.innerHTML='<div class="spin" aria-hidden="true"></div><p id="busymsg" role="status"></p>';
+    d.addEventListener('cancel',e=>e.preventDefault());
+    d.addEventListener('close',()=>{if(busyN&&!busyPaused)setTimeout(busyPaint,0)});   /* a second Esc can't be blocked by the browser: put it back */
+    document.body.appendChild(d);
+  }
+  if(busyN&&!busyPaused){$('#busymsg').textContent=busyMsg;if(!d.open){d.showModal();busyAt=Date.now()}}
+  else if(d.open)d.close();
+}
+function busy(msg){
+  busyN++;busyMsg=msg;let done=false;const t=setTimeout(busyPaint,250);
+  return()=>{
+    if(done)return;done=true;clearTimeout(t);busyN--;
+    const d=$('#busy');if(!d||!d.open)return;
+    if(busyN)return busyPaint();
+    setTimeout(()=>{if(!busyN&&d.open)d.close()},Math.max(0,500-(Date.now()-busyAt)));
+  };
+}
+function busyPause(){busyPaused++;busyPaint();let done=false;return()=>{if(done)return;done=true;busyPaused--;busyPaint()}}

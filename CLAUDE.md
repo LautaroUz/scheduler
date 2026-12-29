@@ -17,7 +17,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - each view can add its own `input`/`change`/pointer listeners (see `tasks.js`, `swipe.js`, `select.js`, `timeline.js`);
 - dialogs share one `<dialog id="dlg">`, whose innerHTML is replaced and given handlers directly (`openTask`, `openGoal`, `openAddToGoal`, `openTaskInfo`, `askDelete`, `confirmWipe`).
 
-After a change to data, the usual pattern is: mutate `db`, set `updatedAt: now()`, call `save()`, then `render()`. Destructive actions go through `askDelete` (confirm, then an undo toast via `toast(msg, undo)` in `ui.js`). Never use `alert()`: use `toast()`.
+After a change to data, the usual pattern is: mutate `db`, set `updatedAt: now()`, call `save()`, then `render()`. Destructive actions go through `askDelete` (confirm, then an undo toast via `toast(msg, undo)` in `ui.js`). Never use `alert()`: use `toast()`. Slow actions the user starts (manual sync, deleting Drive data, connecting, updating) wrap themselves in `const end=busy(tx('…'))` … `end()` from `ui.js`, which shows a loading pop-up after 250 ms; `busyPause()` hides it while a conflict dialog needs the user. Background syncs never use it.
 
 **Cross-cutting UI pieces** (read these before touching a view):
 - **Collapsible sections.** `secState`, `secOpen(n)` and `secHead(key,label,count,cls)` in `tasks.js` drive the Tasks groups and every Summary section (keys `s:*`). Everything except `s:summary` starts collapsed, and "Recently done" opens only while a filter or search is active. Toggling goes through `holdScroll(fn)` in `app.js`, which keeps the page height and then animates the shrink so the page doesn't jump.

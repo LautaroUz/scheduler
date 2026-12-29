@@ -76,7 +76,7 @@ render();startSync();
 /* App updates: a new service worker waits until the user taps Update (toast or settings) */
 let swReg=null,swWait=null;
 function upReady(w){swWait=w;toast(tx('A new version is available'),applyUpdate,tx('Update'),12000);if(!$('#menu').hidden)paintMenu()}
-function applyUpdate(){if(!swWait)return;let done=false;const go=()=>{if(!done){done=true;location.reload()}};navigator.serviceWorker.addEventListener('controllerchange',go,{once:true});swWait.postMessage('skip');setTimeout(go,4000)}
+function applyUpdate(){if(!swWait)return;busy(tx('Updating…'));let done=false;const go=()=>{if(!done){done=true;location.reload()}};navigator.serviceWorker.addEventListener('controllerchange',go,{once:true});swWait.postMessage('skip');setTimeout(go,4000)}
 function watchUpdate(w){w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)upReady(w)})}
 async function checkUpdate(){
   if(!swReg)return toast(tx('Updates are not available here'));

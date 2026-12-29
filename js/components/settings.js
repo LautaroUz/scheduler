@@ -34,7 +34,7 @@ function confirmWipe(){
   $('#dlg').showModal();
   $('#cx').onclick=()=>$('#dlg').close();
   if($('#wd'))for(const[a,b]of[['#wd','#wc'],['#wc','#wd']])$(a).onchange=()=>{if($(a).checked){$(b).checked=false}$(b).disabled=$(a).checked};
-  $('#ok').onclick=async()=>{
+  const run=async()=>{
     const drv=!!($('#wd')&&$('#wd').checked),clr=!!($('#wc')&&$('#wc').checked);
     $('#ok').disabled=true;
     if(clr){
@@ -53,6 +53,11 @@ function confirmWipe(){
     if($('#wa')&&$('#wa').checked){await logoutGoogle(true);wasSynced=false;sessionSynced=false;try{localStorage.removeItem('plan.sync');localStorage.removeItem('plan.lastsync')}catch(e){}setSync(tx('Disconnected from Google'))}
     if(!clr){db.tasks=[];db.goals=[];db.notes=[]}
     save(true);render();$('#dlg').close();
+  };
+  /* Deleting with Drive involved takes a while: show the loading pop-up */
+  $('#ok').onclick=async()=>{
+    const net=!!($('#wd')&&($('#wd').checked||$('#wc').checked||$('#wa').checked)),end=net?busy(tx('Deleting your data…')):()=>{};
+    try{await run()}finally{end()}
   };
 }
 const cog=$('#settings'),menu=$('#menu');
@@ -74,14 +79,14 @@ menu.onclick=e=>{
   const b=e.target.closest('[data-set]');if(!b)return;
   const k=b.dataset.set;
   if(k==='theme'||k==='accent'){setPref(k,b.dataset.v);applyAppearance();paintMenu()}
-  else if(k==='sync'){b.disabled=true;syncNow().finally(()=>{if(!menu.hidden)paintMenu()})}
+  else if(k==='sync'){b.disabled=true;const end=busy(tx('Syncing…'));syncNow().finally(()=>{end();if(!menu.hidden)paintMenu()})}
   else if(k==='export')download('plan-backup-'+today()+'.json',JSON.stringify(db,null,1),'application/json');
   else if(k==='import'){openMenu(false);$('#imp').click()}
-  else if(k==='connect'){b.disabled=true;login()}
+  else if(k==='connect'){b.disabled=true;const end=busy(tx('Opening Google…'));login().catch(e=>{end();b.disabled=false;toast(e.message)})}
   else if(k==='disconnect'){disconnectGoogle();paintMenu()}
   else if(k==='lang'){openMenu(false);openLanguage()}
   else if(k==='update')applyUpdate();
-  else if(k==='checkupd'){b.disabled=true;checkUpdate().finally(()=>{if(!menu.hidden)paintMenu()})}
+  else if(k==='checkupd'){b.disabled=true;const end=busy(tx('Checking for updates…'));checkUpdate().finally(()=>{end();if(!menu.hidden)paintMenu()})}
   else if(k==='wipe'){openMenu(false);confirmWipe()}
 };
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyAppearance);
