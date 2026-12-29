@@ -68,8 +68,11 @@ $('#main').onclick=e=>{
 };
 $('#main').onchange=e=>{const k=e.target.dataset.f;if(k&&e.target.value){sum[k]=e.target.value;render()}};
 $('#imp').onchange=async e=>{
-  const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const r=JSON.parse(await f.text());if(!Array.isArray(r.tasks)||!Array.isArray(r.goals))throw 0;db=mergeInto(db,r);save();render()}
+  const f=e.target.files[0];if(!f)return;
+  let txt;try{txt=await f.text()}catch(err){e.target.value='';return toast(tx('Could not read the file.'))}
+  e.target.value='';   /* cleared only after reading: some phones drop the file as soon as the input is reset */
+  try{const r=JSON.parse(txt);if(!Array.isArray(r.tasks)||!Array.isArray(r.goals))throw 0;const st={};db=importInto(db,r,st);save();render();
+    toast(st.tasks||st.goals?tx('Backup imported: {0}, {1}',plural(st.tasks,'task'),plural(st.goals,'goal'))+(st.kept?' · '+tx('{0} left as they are (newer here)',st.kept):''):st.kept?tx('Nothing imported: this device has newer versions of everything'):tx('Nothing new to import'))}
   catch(err){toast(tx('The file is not a Scheduler backup.'))}
 };
 render();startSync();
