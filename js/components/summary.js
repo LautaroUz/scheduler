@@ -13,7 +13,7 @@ function vSummary(){
   const doneIn=T.filter(t=>t.status==='done'&&inR(t.doneAt)).sort((p,q)=>q.doneAt.localeCompare(p.doneAt));
   const missed=due.filter(t=>status(t)==='missed'),still=due.filter(t=>status(t)==='open');
   const fin=c.ontime+c.late,rate=(fin+c.missed)?Math.round(fin/(fin+c.missed)*100)+'%':'–';
-  const label=mode==='month'?new Date(sum.y,sum.m,1).toLocaleDateString(lang,{month:'long',year:'numeric'}):sum.y;
+  const label=mode==='month'?cap(new Date(sum.y,sum.m,1).toLocaleDateString(lang,{month:'long',year:'numeric'})):sum.y;
   const nav=mode==='custom'
     ?`<div class="nav2"><label class="dl">${tx('From')} <input type="date" data-f="from" value="${a}"></label><label class="dl">${tx('To')} <input type="date" data-f="to" value="${b}"></label></div><div class="nav2">${[['30d','Last 30 days'],['3m','Last 3 months'],['6m','Last 6 months'],['ytd','Year to date']].map(q=>`<button data-act="quick" data-q="${q[0]}">${tx(q[1])}</button>`).join('')}</div>`
     :`<div class="nav2"><button data-act="prev" aria-label="${tx('Previous')}">‹</button><strong>${label}</strong><button data-act="next" aria-label="${tx('Next')}">›</button></div>`;
@@ -23,7 +23,7 @@ function vSummary(){
     let y=+a.slice(0,4),m=+a.slice(5,7)-1;const rows=[];
     while((y+'-'+pad(m+1))<=b.slice(0,7)&&rows.length<48){
       const p=y+'-'+pad(m+1),l=due.filter(t=>t.deadline.startsWith(p)),k=counts(l);
-      rows.push(meterRow(new Date(y,m,1).toLocaleDateString(lang,{month:'short',year:'2-digit'}),k,l.length));
+      rows.push(meterRow(cap(new Date(y,m,1).toLocaleDateString(lang,{month:'short',year:'2-digit'})),k,l.length));
       if(++m>11){m=0;y++}
     }
     months='<div class="panel">'+rows.join('')+'</div>';

@@ -10,7 +10,7 @@ function tlWindow(){
   if(tlMode()==='months'||tlMode()==='quarter'){
     const q=tlMode()==='quarter',u=q?3:12,d=new Date(),y=d.getFullYear(),m=d.getMonth()+tlShift,w0=Date.UTC(y,m-1-u,1)/864e5,end=Date.UTC(y,m-1+2*u,1)/864e5;
     const ticks=Array.from({length:3*u},(_,i)=>{const t=new Date(Date.UTC(y,m-1-u+i,1));
-      return{n:t/864e5,label:t.toLocaleDateString(lang,{month:'short',timeZone:'UTC',...(i===0||t.getUTCMonth()===0?{year:'numeric'}:{})})}});
+      return{n:t/864e5,label:cap(t.toLocaleDateString(lang,{month:'short',timeZone:'UTC',...(i===0||t.getUTCMonth()===0?{year:'numeric'}:{})}))}});
     return{w0,N:end-w0,ticks,step:q?1:3,unit:u};
   }
   if(tlMode()==='days'){

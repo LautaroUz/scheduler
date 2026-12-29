@@ -57,7 +57,7 @@ function openTask(id,def){
   const box=dsecHead;
   $('#dlg').innerHTML=`<form method="dialog" id="f" class="split"><div class="dlg-body"><h2 class="dlg-title" id="dlgt">${id?tx('Edit task'):tx('New task')}</h2><p class="reqnote">${REQ} ${tx('Required')}</p>
   <label>${tx('Title')} ${REQ}<input name="title" required value="${esc(x.title)}"></label>
-  <div class="two"><label>${tx('Starts (optional, for a period)')}<input type="date" name="start" value="${x.start||''}"></label><label>${tx('Due date')} ${REQ}<input type="date" name="deadline" required value="${x.deadline}"></label></div>
+  <div class="two"><label>${tx('Start (optional, for a period)')}<input type="date" name="start" value="${x.start||''}"></label><label>${tx('Due date')} ${REQ}<input type="date" name="deadline" required value="${x.deadline}"></label></div>
   <div class="two"><label>${tx('Priority')}<select name="priority">${['high','normal','low'].map(p=>`<option value="${p}" ${pr(x)===p?'selected':''}>${tx(p[0].toUpperCase()+p.slice(1))}</option>`).join('')}</select></label>
   <label>${tx('Goal')}<select name="goalId"><option value="">${tx('None')}</option>${goals.map(g=>`<option value="${g.id}" ${g.id===x.goalId?'selected':''}>${esc(g.title)} (${g.year})</option>`).join('')}</select></label></div>
   <label>${tx('Repeats')}<select name="repeat">${[['','Never'],['daily','Daily'],['weekly','Weekly'],['monthly','Monthly'],['yearly','Yearly']].map(r=>`<option value="${r[0]}" ${(x.repeat||'')===r[0]?'selected':''}>${tx(r[1])}</option>`).join('')}</select></label>
