@@ -2,7 +2,27 @@
 
 A personal task scheduler that runs in the browser and installs as an app (PWA). It is plain HTML, CSS and JavaScript, with no build step, no framework and no dependencies. Your data stays on your device, and you can optionally sync it through your own Google Drive.
 
-<!-- Screenshots: add images to a docs/ folder and link them here, e.g. ![Tasks](docs/tasks.png) -->
+<p align="center">
+  <img src="docs/tasks.png" alt="Tasks on desktop" width="600">
+  <img src="docs/phone.png" alt="Tasks on a phone" height="316">
+</p>
+
+<details>
+<summary>More screenshots</summary>
+
+**Timeline**
+
+<img src="docs/timeline.png" alt="Timeline" width="600">
+
+**Goals**
+
+<img src="docs/goals.png" alt="Goals" width="600">
+
+**Summary**
+
+<img src="docs/summary.png" alt="Summary" width="600">
+
+</details>
 
 ## Features
 
