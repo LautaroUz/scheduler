@@ -64,7 +64,7 @@ The app is designed to be used on a phone as an installed app.
 - **Hold a card** for about a second to start selecting several, then use the bar at the bottom to start, complete, reopen or delete them together.
 - The tab bar moves to the bottom of the screen on narrow displays.
 
-The desktop layout has had the most polish so far. The phone layout is still being tested, so some things (the Timeline's tap behaviour and drag-to-reschedule, spacing around the floating buttons, and the page outline, which is meant to become a full-screen menu) may change.
+On phones the page outline opens as a full-screen menu, the header slides away while you scroll down, toasts appear at the top so they don't cover the buttons, and the layout leaves room for notches and the gesture bar.
 
 ## Sync with Google Drive
 

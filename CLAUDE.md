@@ -12,9 +12,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 1. Add a `<script>` (or `<link>` for CSS) tag to `index.html` in the right order.
 2. Add the file to the `FILES` list in `sw.js` and bump the `CACHE` version (`plan-vN`). The service worker serves from the cache first, so an old version keeps running until the cache name changes. Bump it whenever shipped files change.
 
-`js/components/theme-toggle.js` is not loaded anywhere (if it still exists): the settings menu (`components/settings.js`) replaced it.
-
-**Render loop.** State is held in mutable globals. `render()` in `app.js` rebuilds `#main` from a string: `syncBanner() + views[view]()`, then calls `tlRestore()` (Timeline) and `selUpdate()` (selection bar). Each view (`vTasks`, `vTimeline`, `vGoals`, `vSummary`) returns an HTML template string. Escape user text with `esc()`. The app handles events by delegation:
+**Render loop.** State is held in mutable globals. `render()` in `app.js` rebuilds `#main` from a string: `views[view]()`, then calls `tlRestore()` (Timeline) and `selUpdate()` (selection bar). Each view (`vTasks`, `vTimeline`, `vGoals`, `vSummary`) returns an HTML template string. Escape user text with `esc()`. The app handles events by delegation:
 - clicks on `#main` go through `data-act` / `data-id` attributes in the big handler in `app.js`;
 - each view can add its own `input`/`change`/pointer listeners (see `tasks.js`, `swipe.js`, `select.js`, `timeline.js`);
 - dialogs share one `<dialog id="dlg">`, whose innerHTML is replaced and given handlers directly (`openTask`, `openGoal`, `openAddToGoal`, `openTaskInfo`, `askDelete`, `confirmWipe`).

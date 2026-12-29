@@ -1,4 +1,4 @@
-/* Settings: cogwheel menu with theme, accent colour, Google account and data deletion */
+/* Settings: cogwheel menu with theme, accent colour, language, Google Drive sync, app updates, backups and data deletion */
 const THEME_LABEL={auto:'Auto',light:'Light',dark:'Dark'};
 const ACCENTS={lavender:'#6b52ae',rose:'#b23a5e',mint:'#2f7d62',peach:'#a8561d',sky:'#2b6cb0'};
 const pref=(k,d)=>{try{return localStorage.getItem('plan.'+k)||d}catch(e){return d}};

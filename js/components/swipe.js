@@ -1,6 +1,6 @@
-/* Swipe a task card: right reveals delete, left reveals edit (mouse and touch) */
+/* Swipe a task or goal card: right reveals delete, left reveals edit (mouse and touch) */
 (()=>{
-  const W=88;let cur=null,open=null,moved=false,blockClick=false;
+  const W=88;let cur=null,open=null,blockClick=false;
   const rowOf=w=>w.querySelector('.row,.goal');
   const setX=(w,x,snap)=>{const r=rowOf(w);r.classList.toggle('snap',!!snap);r.style.transform=x?`translateX(${x}px)`:'';w.classList.toggle('to-r',x>0);w.classList.toggle('to-l',x<0)};
   const close=()=>{if(open){setX(open,0,true);open=null}};
@@ -10,7 +10,7 @@
     const w=e.target.closest('.swipe');if(!w)return;
     if(open&&open!==w)close();
     const m=new DOMMatrix(getComputedStyle(rowOf(w)).transform);
-    cur={w,id:e.pointerId,x0:e.clientX,y0:e.clientY,base:m.m41,live:false};moved=false;
+    cur={w,id:e.pointerId,x0:e.clientX,y0:e.clientY,base:m.m41,live:false};
   });
   main.addEventListener('pointermove',e=>{
     if(!cur||e.pointerId!==cur.id)return;
@@ -18,7 +18,7 @@
     if(!cur.live){
       if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>8||e.pointerType==='touch'&&e.defaultPrevented){cur=null;return}
       if(Math.abs(dx)<6)return;
-      cur.live=true;moved=true;try{cur.w.setPointerCapture(e.pointerId)}catch(_){}
+      cur.live=true;try{cur.w.setPointerCapture(e.pointerId)}catch(_){}
       cur.w.classList.add('drag');
     }
     const x=Math.max(-W-24,Math.min(W+24,cur.base+dx));

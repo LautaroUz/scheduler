@@ -1,4 +1,4 @@
-/* Multi-select (hold a card ~1s), bulk mark-done / delete, and delete confirmation with undo */
+/* Multi-select (hold a card ~1s), bulk start / mark done / mark open / delete, and delete confirmation with undo */
 const sel={kind:'',ids:new Set()};
 const HOLD=1000;
 const selBar=document.createElement('div');
