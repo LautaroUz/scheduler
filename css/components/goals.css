@@ -14,6 +14,7 @@
 @media (prefers-reduced-motion:reduce){.goal .chev,.goal.snap{transition:none}}
 .goal.complete .dl{color:var(--success)}
 .goal.complete .c-goal{background:var(--success)}
+.goal.complete.partial .dl{color:var(--warning-text)}.goal.complete.partial .c-goal{background:var(--warning)}.goal.complete .gtick{color:var(--success)}
 
 .sec-year{margin-top:1.8rem;font-size:1.1rem;font-weight:700;color:var(--text);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.3em}
 .goal .top .dl{margin-left:auto}

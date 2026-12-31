@@ -88,11 +88,11 @@ function askDelete(kind,ids,back){
   };
 }
 
-/* Mark done: tasks directly; goals are flagged done and complete every open task linked to them (in dependency order) */
+/* Mark done: tasks directly; goals are only flagged done, their tasks stay as they are (tasks show progress, they don't complete the goal) */
 function finishTask(t){t.status='done';t.doneAt=today();t.updatedAt=now();spawnNext(t)}
 function bulkDone(kind,ids){
   const gs=kind==='goal'?ids.map(id=>db.goals.find(g=>g.id===id)).filter(g=>g&&!goalDone(g)):[];
-  let targets=kind==='task'?ids.map(id=>db.tasks.find(t=>t.id===id)).filter(t=>t&&!t.deleted):live(db.tasks).filter(t=>ids.includes(t.goalId));
+  let targets=kind==='task'?ids.map(id=>db.tasks.find(t=>t.id===id)).filter(t=>t&&!t.deleted):[];
   targets=targets.filter(t=>t.status!=='done');
   const changed=[];
   for(let pass=0;pass<targets.length+1;pass++){
@@ -104,24 +104,26 @@ function bulkDone(kind,ids){
   gs.forEach(g=>{g.done=true;g.updatedAt=now()});
   if(!changed.length&&!gs.length){toast(targets.length?tx('Blocked by requirements, nothing was marked done'):tx('Nothing to mark done'),()=>{});return}
   sel.ids.clear();sel.kind='';save();render();
-  const msg=(kind==='goal'?tx('{0} marked done',plural(gs.length,'goal'))+(changed.length?' · '+tx('{0} completed',plural(changed.length,'task')):''):tx('{0} marked done',plural(changed.length,'task')))+(skipped?', '+tx('{0} blocked skipped',skipped):'');
+  const msg=(kind==='goal'?tx('{0} marked done',plural(gs.length,'goal')):tx('{0} marked done',plural(changed.length,'task')))+(skipped?', '+tx('{0} blocked skipped',skipped):'');
   toast(msg,()=>{
     changed.forEach(t=>{undoNext(t);t.status='open';t.doneAt='';t.updatedAt=now()});
     gs.forEach(g=>{g.done=false;g.updatedAt=now()});save();render();
   });
 }
-/* Mark open: reopens done tasks (and for goals clears the done flag and reopens all their tasks) */
+/* Mark open: reopens done tasks; goals just lose their done flag, except goals that complete themselves when all tasks are done, whose tasks are reopened too */
 function bulkOpen(kind,ids){
   const gs=kind==='goal'?ids.map(id=>db.goals.find(g=>g.id===id)).filter(g=>g&&goalDone(g)):[];
-  const ts=(kind==='task'?ids.map(id=>db.tasks.find(t=>t.id===id)).filter(t=>t&&!t.deleted):live(db.tasks).filter(t=>ids.includes(t.goalId))).filter(t=>t.status==='done');
+  const flags=gs.map(g=>[g,g.done]);gs.forEach(g=>{g.done=false});
+  const still=gs.filter(goalDone).map(g=>g.id);   // automatic goals with every task done stay done unless a task is reopened
+  const ts=(kind==='task'?ids.map(id=>db.tasks.find(t=>t.id===id)).filter(t=>t&&!t.deleted):live(db.tasks).filter(t=>still.includes(t.goalId))).filter(t=>t.status==='done');
   const prev=ts.map(t=>{const nx=t.nextId&&db.tasks.find(x=>x.id===t.nextId);return{t,doneAt:t.doneAt,nextId:t.nextId,nx,wasLive:!!(nx&&!nx.deleted)}});
   ts.forEach(t=>{undoNext(t);t.status='open';t.doneAt='';t.updatedAt=now()});
-  gs.forEach(g=>{g.done=false;g.updatedAt=now()});
+  gs.forEach(g=>{g.updatedAt=now()});
   if(!ts.length&&!gs.length){toast(tx('Nothing to reopen'),()=>{});return}
   sel.ids.clear();sel.kind='';save();render();
   toast((kind==='goal'?tx('{0} reopened',plural(gs.length,'goal'))+(ts.length?' · '+tx('{0} reopened',plural(ts.length,'task')):''):tx('{0} reopened',plural(ts.length,'task'))),()=>{
     prev.forEach(p=>{p.t.status='done';p.t.doneAt=p.doneAt;p.t.nextId=p.nextId;p.t.updatedAt=now();if(p.nx&&p.wasLive&&p.nx.deleted){p.nx.deleted=false;p.nx.updatedAt=now()}});
-    gs.forEach(g=>{g.done=true;g.updatedAt=now()});save();render();
+    flags.forEach(([g,f])=>{g.done=f;g.updatedAt=now()});save();render();
   });
 }
 

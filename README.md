@@ -28,7 +28,7 @@ A personal task scheduler that runs in the browser and installs as an app (PWA).
 
 - **Tasks**: deadlines, priority, optional start dates, repeating tasks, notes with dates and tags, and requirements (dependencies) between tasks. A task can't be started or completed while something it depends on is unfinished.
 - **Timeline**: days, weeks, quarter and months views. Bars are coloured by priority, and clashing tasks are marked. Optional switches show dependency arrows, group tasks by goal, and let you drag bars to reschedule (with undo).
-- **Goals**: yearly goals with progress, expandable task lists, and a quick way to add a new or existing task to a goal.
+- **Goals**: yearly goals with progress, expandable task lists, and a quick way to add a new or existing task to a goal. Tasks show progress; a goal can be completed by hand without finishing them all, or set to complete itself once every task is done.
 - **Summary**: a report for a month, a year or a custom range, with completion rates, on-time versus late versus missed, per-goal and per-priority breakdowns, and progress notes. You can print it or export it as CSV.
 - **Filters and search**: filter by priority, status, goal and more, search across tasks and notes, and save combinations as presets.
 - **Page outline**: a side panel (toggle with the button on the left edge or the `O` key) that works like a document index and jumps between the sections of the current tab.
@@ -83,7 +83,7 @@ If you host your own copy, you need your own Google OAuth client and Worker:
 
 Everything is kept in the browser's `localStorage`. Clearing site data removes it, so export a backup now and then or turn on sync. "Delete all data" in the settings menu wipes the local copy, and lets you also delete the Drive copy if you are connected.
 
-The [privacy policy](privacy.html) describes what is stored and where.
+The [privacy policy](privacy.html) describes what is stored and where. Changes between versions are listed in [what’s new](whatsnew.html), which is also linked from the settings menu.
 
 ## Development notes
 

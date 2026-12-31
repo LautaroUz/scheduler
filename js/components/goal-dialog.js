@@ -14,6 +14,9 @@ function openGoal(id){
   $('#dlg').innerHTML=`<form method="dialog" id="f" class="split"><div class="dlg-body"><h2 class="dlg-title" id="dlgt">${id?tx('Edit goal'):tx('New goal')}</h2><p class="reqnote">${REQ} ${tx('Required')}</p>
   <label>${tx('Goal')} ${REQ}<input name="title" required value="${esc(x.title)}"></label>
   <label>${tx('Year')} ${REQ}<input name="year" required inputmode="numeric" maxlength="4" pattern="20[0-9][0-9]|2100" title="${tx('A year between 2000 and 2100')}" autocomplete="off" value="${x.year}"></label>
+  <label class="chk"><input type="checkbox" name="done"${x.done?' checked':''}><span>${tx('This goal is completed')}</span></label>
+  <label class="chk"><input type="checkbox" name="auto"${x.auto!==false&&id?' checked':''}><span>${tx('Complete it automatically when all its tasks are done')}</span></label>
+  <p class="hint">${tx('Tasks show your progress towards the goal, but you can complete the goal without finishing them all.')}</p>
   ${dsecHead('t',tx('Tasks'),tx('Add an existing task'))}<div class="addbox" id="bt" inert><div class="abi"><label>${tx('Existing task')}<select id="gc"></select></label><button type="button" id="ga" class="soft">${tx('Add to goal')}</button></div></div><div class="slist" id="gl"></div></section>
   </div><div class="btns">${id?`<button type="button" class="del" id="del">${tx('Delete')}</button>`:''}<span></span><button type="button" id="cx">${tx('Cancel')}</button><button class="pri">${tx('Save goal')}</button></div></form>`;
   $('#dlg').showModal();
@@ -24,7 +27,7 @@ function openGoal(id){
   $('#gl').onclick=e=>{const b=e.target.closest('[data-ux]');if(!b)return;linked=linked.filter(t=>t!==b.dataset.ux);paint()};
   const snap=()=>JSON.stringify([Object.fromEntries(new FormData($('#f'))),linked]),base=snap();dlgDirty=()=>snap()!==base;
   $('#f').onsubmit=()=>{
-    const d=Object.fromEntries(new FormData($('#f')));d.year=+d.year;
+    const d=Object.fromEntries(new FormData($('#f')));d.year=+d.year;d.done=!!d.done;d.auto=!!d.auto;
     if(id)Object.assign(x,d,{updatedAt:now()});else db.goals.push({id:gid,...d,updatedAt:now()});
     live(db.tasks).forEach(t=>{
       if(linked.includes(t.id)&&t.goalId!==gid){t.goalId=gid;t.updatedAt=now()}

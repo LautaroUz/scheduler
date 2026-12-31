@@ -1,8 +1,9 @@
-const CACHE = 'plan-v74';
+const CACHE = 'plan-v76';
 const FILES = [
   './',
   './index.html',
   './privacy.html',
+  './whatsnew.html',
   './manifest.webmanifest',
   './icon.svg',
   './icon-192.png',
